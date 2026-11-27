@@ -900,7 +900,8 @@ function resolveFillColor(mode, solidColor, isUrgent) {
 /* =========================================================================
    RENDER — pure function of `state` (+ the current frame's text/progress/urgency)
    ========================================================================= */
-function drawAnchoredText(text, cx, cy) {
+// op: 'fill' or 'stroke' — one pass over all characters at fixed digit widths.
+function drawAnchoredText(text, cx, cy, op = 'fill') {
     const charWidth = ctx.measureText("0").width;
     let totalWidth = 0;
     for (const c of text) totalWidth += (c===':'||c==='.') ? charWidth*0.4 : charWidth;
@@ -908,7 +909,7 @@ function drawAnchoredText(text, cx, cy) {
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (const c of text) {
         const cw = (c===':'||c==='.') ? charWidth*0.4 : charWidth;
-        ctx.fillText(c, x+cw/2, cy); ctx.strokeText(c, x+cw/2, cy);
+        if (op === 'stroke') ctx.strokeText(c, x+cw/2, cy); else ctx.fillText(c, x+cw/2, cy);
         x += cw;
     }
 }
@@ -925,9 +926,20 @@ function drawClock(text, isUrgent) {
     ctx.strokeStyle = transparent ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.2)";
     ctx.shadowColor = transparent ? (isUrgent ? state.timer.urgencyColor : "rgba(0,0,0,0.6)") : "transparent";
     ctx.shadowBlur = transparent ? 15 : 0;
-    if (state.timer.stabilizeDigits) drawAnchoredText(text, cx, cy);
-    else { ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(text,cx,cy); ctx.strokeText(text,cx,cy); }
+    // Fonts like Montserrat build digits from overlapping outlines; stroking on top of the fill
+    // shows those overlaps as little triangles (e.g. inside the "5"). So: fill (with glow),
+    // stroke at double width, then fill again without glow so only the outer half of the
+    // outline stays visible — same look outside, clean inside.
+    const pass = op => {
+        if (state.timer.stabilizeDigits) drawAnchoredText(text, cx, cy, op);
+        else { ctx.textAlign="center"; ctx.textBaseline="middle"; op === 'stroke' ? ctx.strokeText(text,cx,cy) : ctx.fillText(text,cx,cy); }
+    };
+    pass('fill');
+    ctx.lineWidth *= 2; ctx.lineJoin = 'round';
+    pass('stroke');
     ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
+    pass('fill');
+    ctx.lineJoin = 'miter';
 }
 
 // Canvas-pixel boxes (center x/y, w, h) of each visible element, used for click-to-drag on the preview.
