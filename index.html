@@ -395,6 +395,11 @@
             <button class="secondary" id="templateSaveBtn">➕ Save As</button>
             <button class="secondary" style="background:#4a2020;" id="templateDeleteBtn">🗑</button>
         </div>
+        <div class="action-area">
+            <button class="secondary" id="libraryBackupBtn" style="flex:1;" title="Save all your templates and custom fonts to one file">⬇ Back up templates &amp; fonts</button>
+            <button class="secondary" id="libraryRestoreBtn" style="flex:1;" title="Load templates and fonts from a backup file (web or desktop)">⬆ Restore from backup</button>
+            <input type="file" id="libraryRestoreFile" accept=".json,application/json" style="display:none;">
+        </div>
     </div>
 </div>
 
@@ -1406,6 +1411,7 @@ function cancelExport() { exportCancelled = true; statusText.innerText = "Cancel
 async function exportVideo() {
     previewStop();
     const { totalFrames, fps, tl } = updateExportEstimate();
+    if (window.nativeExport) return exportVideoNative(totalFrames, fps, tl); // desktop app: native ffmpeg
     if (totalFrames > 4000) {
         const proceed = confirm(`This will render ${totalFrames.toLocaleString()} frames, which can take a while and a lot of memory (especially at 4K). For long timers, consider a lower frame rate (24fps) or 1080p.\n\nContinue anyway?`);
         if (!proceed) return;
@@ -1483,6 +1489,66 @@ async function exportVideo() {
         renderPreview();
     }
 }
+// Desktop-app export: raw frames streamed to a native ffmpeg process that writes the file directly
+// (no PNG step, no in-memory file, all CPU cores, no wasm memory cap).
+async function exportVideoNative(totalFrames, fps, tl) {
+    isExporting = true; exportCancelled = false; suppressHandles = true;
+    startBtn.innerHTML = "⏹️ Cancel Export"; startBtn.classList.add("stop-btn");
+    setProgress(0);
+    let started = false, finished = false, inFlight = null;
+    const editorPanel = document.querySelector('.editor-panel');
+    editorPanel.inert = true; editorPanel.style.opacity = '0.5'; // no edits (or resolution changes) mid-export
+    try {
+        const isTransparent = state.output.bgMode === 'transparent';
+        const audioFileInput = document.getElementById('audioFile').files[0];
+        const audioPath = audioFileInput ? window.nativeExport.pathForFile(audioFileInput) : null;
+        if (audioFileInput && !audioPath) throw new Error('Could not read the audio file path. Re-select the audio file and try again.');
+        const W = canvas.width, H = canvas.height;
+        const begin = await window.nativeExport.start({
+            width: W, height: H, fps, totalFrames, transparent: isTransparent, audioPath,
+        });
+        if (!begin.ok) { statusText.innerText = begin.canceled ? "Export cancelled." : ("Export failed: " + begin.error); return; }
+        started = true;
+        const t0 = performance.now();
+        // inFlight overlaps drawing the next frame with ffmpeg consuming the previous one
+        for (let i = 0; i < totalFrames; i++) {
+            if (exportCancelled) throw new Error('cancelled');
+            if (canvas.width !== W || canvas.height !== H) throw new Error('Canvas size changed during export');
+            const st = computeFrameState((i*1000)/fps, tl);
+            render(st.text, st.progressPct, st.isUrgent);
+            const img = ctx.getImageData(0, 0, W, H);
+            if (inFlight) await inFlight;
+            inFlight = window.nativeExport.frame(new Uint8Array(img.data.buffer));
+            inFlight.catch(() => {}); // failures surface at the next await; avoids an unhandled rejection on cancel
+            if (i % 5 === 0 || i === totalFrames-1) {
+                const secs = (performance.now() - t0) / 1000;
+                const rate = (i+1) / Math.max(secs, 0.001);
+                const eta = Math.round((totalFrames-i-1) / rate);
+                statusText.innerText = `Rendering frame ${i+1} / ${totalFrames} (${rate.toFixed(1)} fps, ~${eta}s left)...`;
+                setProgress(((i+1)/totalFrames)*95);
+                await new Promise(r => setTimeout(r, 0));
+            }
+        }
+        if (inFlight) await inFlight;
+        statusText.innerText = "Finishing file...";
+        const res = await window.nativeExport.finish();
+        finished = true; // main has already closed the session and removed a failed partial file
+        if (res.code !== 0) throw new Error('ffmpeg exited with code ' + res.code + ': ' + res.stderr);
+        setProgress(100);
+        statusText.innerText = `Done! Saved to ${begin.path}`;
+    } catch (err) {
+        if (started && !finished) { try { await window.nativeExport.abort(); } catch(e){} }
+        if (inFlight) { try { await inFlight; } catch(e){} }
+        if (err && err.message === 'cancelled') statusText.innerText = "Export cancelled.";
+        else { console.error(err); statusText.innerText = "Export failed: " + (err && err.message ? err.message.slice(0, 200) : err); }
+    } finally {
+        editorPanel.inert = false; editorPanel.style.opacity = '';
+        isExporting = false; suppressHandles = false;
+        startBtn.innerHTML = "📤 Export Video"; startBtn.classList.remove("stop-btn");
+        setTimeout(() => { progressOuter.style.display = 'none'; }, 1500);
+        renderPreview();
+    }
+}
 startBtn.addEventListener('click', toggleExport);
 
 /* =========================================================================
@@ -1520,6 +1586,45 @@ document.getElementById('templateDeleteBtn').addEventListener('click', () => {
     delete templates[name];
     localStorage.setItem('timerTemplates', JSON.stringify(templates));
     populateTemplateSelect();
+});
+
+/* =========================================================================
+   LIBRARY BACKUP / RESTORE — moves saved templates + custom fonts between the web app and the
+   desktop app (each keeps its own browser storage, so they can't see each other directly).
+   ========================================================================= */
+document.getElementById('libraryBackupBtn').addEventListener('click', () => {
+    const data = { app: 'connect-timer-studio', version: 1, timerTemplates: getTemplates(), customFonts };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'timer-studio-backup.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+});
+document.getElementById('libraryRestoreBtn').addEventListener('click', () => document.getElementById('libraryRestoreFile').click());
+document.getElementById('libraryRestoreFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    try {
+        const data = JSON.parse(await file.text());
+        if (data.app !== 'connect-timer-studio') throw new Error('This is not a Timer Studio backup file.');
+        const inTemplates = (data.timerTemplates && typeof data.timerTemplates === 'object') ? data.timerTemplates : {};
+        const inFonts = Array.isArray(data.customFonts) ? data.customFonts.filter(f => f && f.name && f.family && f.dataUrl) : [];
+        const existing = getTemplates();
+        const tNames = Object.keys(inTemplates);
+        const clashes = tNames.filter(n => existing[n]);
+        const msg = `Restore ${tNames.length} template(s) and ${inFonts.length} font(s)?` +
+            (clashes.length ? `\n\n${clashes.length} template(s) already exist and will be REPLACED: ${clashes.slice(0,8).join(', ')}${clashes.length>8?'…':''}` : '');
+        if (!confirm(msg)) return;
+        localStorage.setItem('timerTemplates', JSON.stringify({ ...existing, ...inTemplates }));
+        for (const f of inFonts) {
+            try { await registerCustomFont(f); } catch (err) { console.error('Font failed to load', f.name, err); continue; }
+            customFonts = customFonts.filter(x => x.name !== f.name); customFonts.push(f);
+        }
+        renderFontSelects();
+        try { localStorage.setItem('customFonts', JSON.stringify(customFonts)); }
+        catch (err) { alert('Fonts restored for this session but are too large to save permanently in browser storage.'); }
+        populateTemplateSelect();
+        statusText.innerText = `Restored ${tNames.length} template(s) and ${inFonts.length} font(s).`;
+    } catch (err) { alert('Could not restore: ' + err.message); }
 });
 
 /* =========================================================================

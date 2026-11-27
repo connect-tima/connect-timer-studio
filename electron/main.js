@@ -1,0 +1,90 @@
+const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
+const path = require('path');
+const { EncoderSession } = require('./encoder');
+
+let win = null;
+let session = null;
+let starting = false; // true while the save dialog is open
+
+function createWindow() {
+    win = new BrowserWindow({
+        width: 1500, height: 950, backgroundColor: '#121212', title: 'Connect Timer Studio',
+        webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+    });
+    Menu.setApplicationMenu(null);
+    // The app is a single local page: never navigate away or open new windows.
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    win.webContents.on('will-navigate', e => e.preventDefault());
+    win.webContents.on('render-process-gone', () => { if (session) { const s = session; session = null; s.abort(); } });
+    win.loadFile(path.join(__dirname, '..', 'index.html'));
+}
+
+const fromApp = (e) => win && e.sender === win.webContents;
+
+ipcMain.handle('export:start', async (e, opts) => {
+    if (!fromApp(e)) return { ok: false, error: 'Untrusted sender' };
+    if (session || starting) return { ok: false, error: 'An export is already running.' };
+    starting = true;
+    try {
+        const ext = opts.transparent ? 'mov' : 'mp4';
+        const res = process.env.TIMER_STUDIO_SELFTEST ? { filePath: process.env.TIMER_STUDIO_SELFTEST } : await dialog.showSaveDialog(win, {
+            title: 'Save timer video',
+            defaultPath: path.join(app.getPath('videos'), `timer_output.${ext}`),
+            filters: [{ name: opts.transparent ? 'QuickTime (ProRes 4444)' : 'MP4 video', extensions: [ext] }],
+        });
+        if (res.canceled || !res.filePath) return { ok: false, canceled: true };
+        try {
+            session = new EncoderSession({
+                width: opts.width, height: opts.height, fps: opts.fps, totalFrames: opts.totalFrames,
+                transparent: !!opts.transparent, audioPath: opts.audioPath || null, outPath: res.filePath,
+            });
+        } catch (err) { return { ok: false, error: err.message }; }
+        return { ok: true, path: res.filePath };
+    } finally { starting = false; }
+});
+
+ipcMain.handle('export:frame', async (e, data) => {
+    if (!fromApp(e)) throw new Error('Untrusted sender');
+    if (!session) throw new Error('No export running');
+    await session.writeFrame(Buffer.from(data.buffer, data.byteOffset, data.byteLength));
+});
+
+ipcMain.handle('export:finish', async (e) => {
+    if (!fromApp(e) || !session) return { code: -1, stderr: 'No export running' };
+    const s = session; session = null;
+    return await s.finish();
+});
+
+ipcMain.handle('export:abort', async (e) => {
+    if (!fromApp(e) || !session) return;
+    const s = session; session = null;
+    await s.abort();
+});
+
+// Dev self-test: TIMER_STUDIO_SELFTEST=<out.mov> exports a 20 s timer at 4K through the real UI code, then quits.
+async function runSelfTest() {
+    await new Promise(r => win.webContents.once('did-finish-load', r));
+    const t0 = Date.now();
+    const status = await win.webContents.executeJavaScript(`(async () => {
+        state.timer.minutes = 0; state.timer.seconds = 20; state.timer.startHold = 0; state.timer.endHold = 0;
+        state.output.resolution = '3840,2160'; state.output.fps = 30; state.output.bgMode = 'transparent';
+        updateResolutionCanvas();
+        await exportVideo();
+        return document.getElementById('statusText').innerText;
+    })()`);
+    console.log('SELFTEST status:', status, `(${((Date.now() - t0) / 1000).toFixed(1)}s total)`);
+    app.exit(0);
+}
+
+app.whenReady().then(() => { createWindow(); if (process.env.TIMER_STUDIO_SELFTEST) runSelfTest().catch(e => { console.error(e); app.exit(1); }); });
+
+// Closing the window mid-export: stop ffmpeg and remove the partial file before quitting.
+let quitting = false;
+app.on('before-quit', async (e) => {
+    if (quitting || !session) return;
+    e.preventDefault(); quitting = true;
+    const s = session; session = null;
+    try { await s.abort(); } catch (err) {}
+    app.quit();
+});
+app.on('window-all-closed', () => app.quit());
