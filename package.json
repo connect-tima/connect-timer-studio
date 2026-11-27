@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test:export": "node electron/export-selftest.js"
+    "test:export": "node electron/export-selftest.js && node --test electron/export.test.js && node electron/concat-selftest.js"
   },
   "dependencies": {
     "ffmpeg-static": "^5.2.0"

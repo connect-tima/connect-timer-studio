@@ -104,4 +104,27 @@ class EncoderSession {
     }
 }
 
-module.exports = { EncoderSession, buildArgs, ffmpegPath };
+function workerCount(opts, cores = require('os').cpus().length, override = process.env.TIMER_STUDIO_EXPORT_WORKERS) {
+    if (!opts.transparent || opts.totalFrames < 120 || opts.parallelCompatible === false) return 1;
+    // Default cap of 4: measured on an RTX 5060 Ti, 5+ hidden 4K canvases crash the GPU process ("GPU state invalid");
+    // 4 workers gave ~3.6x the single-renderer speed. The env override can go higher (up to 8) for experiments.
+    const requested = override === undefined ? Math.min(4, Math.floor(cores / 3)) : Number(override);
+    return Math.min(opts.totalFrames, 8, Math.max(1, Number.isInteger(requested) ? requested : 1));
+}
+
+function frameRanges(totalFrames, count) {
+    return Array.from({ length: count }, (_, i) => ({
+        start: Math.floor(i * totalFrames / count), end: Math.floor((i + 1) * totalFrames / count),
+    }));
+}
+
+function concatArgs({ listPath, audioPath, totalFrames, fps, outPath }) {
+    const args = ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', listPath];
+    if (audioPath) args.push('-i', audioPath, '-map', '0:v:0', '-map', '1:a:0');
+    args.push('-c:v', 'copy');
+    if (audioPath) args.push('-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-t', (totalFrames / fps).toFixed(6));
+    args.push(outPath);
+    return args;
+}
+
+module.exports = { EncoderSession, buildArgs, ffmpegPath, validate, workerCount, frameRanges, concatArgs };
