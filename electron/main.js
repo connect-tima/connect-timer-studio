@@ -47,6 +47,22 @@ ipcMain.handle('export:start', async (e, opts) => {
     } finally { starting = false; }
 });
 
+// Fast path for frames: the page transfers each frame's ArrayBuffer over a MessagePort and gets an ack back.
+ipcMain.on('export:port', (e) => {
+    if (!fromApp(e) || !e.ports[0]) return;
+    const port = e.ports[0];
+    port.on('message', async (ev) => {
+        let err = null;
+        try {
+            if (!session) throw new Error('No export running');
+            const d = ev.data;
+            await session.writeFrame(d instanceof ArrayBuffer ? Buffer.from(d) : Buffer.from(d.buffer, d.byteOffset, d.byteLength));
+        } catch (x) { err = x.message || String(x); }
+        port.postMessage(err);
+    });
+    port.start();
+});
+
 ipcMain.handle('export:frame', async (e, data) => {
     if (!fromApp(e)) throw new Error('Untrusted sender');
     if (!session) throw new Error('No export running');
@@ -76,6 +92,8 @@ async function runSelfTest() {
         await exportVideo();
         return document.getElementById('statusText').innerText;
     })()`);
+    const t = await win.webContents.executeJavaScript('window.__exportTiming');
+    console.log('SELFTEST timing (ms/frame):', JSON.stringify(Object.fromEntries(Object.entries(t).map(([k,v]) => [k, +(v/600).toFixed(1)]))));
     console.log('SELFTEST status:', status, `(${((Date.now() - t0) / 1000).toFixed(1)}s total)`);
     app.exit(0);
 }

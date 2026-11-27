@@ -7,3 +7,9 @@ contextBridge.exposeInMainWorld('nativeExport', {
     abort: () => ipcRenderer.invoke('export:abort'),
     pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch (e) { return null; } },
 });
+
+// Fast frame path: a MessageChannel lets the page hand 4K frame buffers to the main process by transfer
+// (no structured-clone copy of 33 MB per frame). One end goes to main, the other to the page.
+const frameChannel = new MessageChannel();
+ipcRenderer.postMessage('export:port', null, [frameChannel.port2]);
+window.addEventListener('DOMContentLoaded', () => window.postMessage('timer-export-port', '*', [frameChannel.port1]));

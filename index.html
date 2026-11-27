@@ -1495,11 +1495,24 @@ async function exportVideo() {
 }
 // Desktop-app export: raw frames streamed to a native ffmpeg process that writes the file directly
 // (no PNG step, no in-memory file, all CPU cores, no wasm memory cap).
+// Fast frame channel from the desktop app's preload (see electron/preload.js): transfer, don't copy.
+let exportPort = null; const portWaiters = [];
+window.addEventListener('message', (e) => {
+    if (e.data !== 'timer-export-port' || !e.ports[0]) return;
+    exportPort = e.ports[0];
+    exportPort.onmessage = (ev) => { const w = portWaiters.shift(); if (w) (ev.data ? w.reject(new Error(ev.data)) : w.resolve()); };
+});
+function sendFrame(arrayBuffer) {
+    if (!exportPort) return window.nativeExport.frame(new Uint8Array(arrayBuffer)); // slower fallback
+    return new Promise((resolve, reject) => { portWaiters.push({ resolve, reject }); exportPort.postMessage(new Uint8Array(arrayBuffer)); });
+}
 async function exportVideoNative(totalFrames, fps, tl) {
     isExporting = true; exportCancelled = false; suppressHandles = true;
     startBtn.innerHTML = "⏹️ Cancel Export"; startBtn.classList.add("stop-btn");
     setProgress(0);
     let started = false, finished = false, inFlight = null;
+    const timing = { draw: 0, readback: 0, waitEncoder: 0, send: 0 };
+    window.__exportTiming = timing;
     const editorPanel = document.querySelector('.editor-panel');
     editorPanel.inert = true; editorPanel.style.opacity = '0.5'; // no edits (or resolution changes) mid-export
     try {
@@ -1518,11 +1531,16 @@ async function exportVideoNative(totalFrames, fps, tl) {
         for (let i = 0; i < totalFrames; i++) {
             if (exportCancelled) throw new Error('cancelled');
             if (canvas.width !== W || canvas.height !== H) throw new Error('Canvas size changed during export');
+            const tA = performance.now();
             const st = computeFrameState((i*1000)/fps, tl);
             render(st.text, st.progressPct, st.isUrgent);
+            const tB = performance.now();
             const img = ctx.getImageData(0, 0, W, H);
+            const tC = performance.now();
             if (inFlight) await inFlight;
-            inFlight = window.nativeExport.frame(new Uint8Array(img.data.buffer));
+            const tD = performance.now();
+            inFlight = sendFrame(img.data.buffer);
+            timing.draw += tB - tA; timing.readback += tC - tB; timing.waitEncoder += tD - tC; timing.send += performance.now() - tD;
             inFlight.catch(() => {}); // failures surface at the next await; avoids an unhandled rejection on cancel
             if (i % 5 === 0 || i === totalFrames-1) {
                 const secs = (performance.now() - t0) / 1000;
@@ -1534,6 +1552,7 @@ async function exportVideoNative(totalFrames, fps, tl) {
             }
         }
         if (inFlight) await inFlight;
+        console.log('[export timing ms/frame]', Object.fromEntries(Object.entries(timing).map(([k,v]) => [k, +(v/totalFrames).toFixed(1)])));
         statusText.innerText = "Finishing file...";
         const res = await window.nativeExport.finish();
         finished = true; // main has already closed the session and removed a failed partial file
