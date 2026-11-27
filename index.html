@@ -1703,7 +1703,7 @@ async function exportVideoNative(totalFrames, fps, tl) {
         const begin = await window.nativeExport.start({
             width: W, height: H, fps, totalFrames, transparent: isTransparent, audioPath,
             snapshot: { state: snapshot(), fonts: customFonts },
-            parallelCompatible: exportFontsAvailableOffline(),
+            parallelCompatible: !window.__forceSingleExport,
         });
         if (!begin.ok) { statusText.innerText = begin.canceled ? "Export cancelled." : ("Export failed: " + begin.error); return; }
         started = true;
@@ -1771,6 +1771,12 @@ async function exportVideoNative(totalFrames, fps, tl) {
         startBtn.innerHTML = "📤 Export Video"; startBtn.classList.remove("stop-btn");
         setTimeout(() => { progressOuter.style.display = 'none'; }, 1500);
         renderPreview();
+        // A font that couldn't load in the fast-export workers: redo it with the standard (single) export.
+        if (/FONT_NOT_LOADED/.test(statusText.innerText) && !window.__forceSingleExport) {
+            window.__forceSingleExport = true;
+            statusText.innerText = 'A font could not be used by fast export — retrying with standard export (choose the file again)...';
+            setTimeout(async () => { try { await exportVideo(); } finally { window.__forceSingleExport = false; } }, 300);
+        }
     }
 }
 startBtn.addEventListener('click', toggleExport);
@@ -1878,6 +1884,9 @@ window.renderExportSegment = async (job, writeFrame, progress) => {
     updateResolutionCanvas();
     suppressHandles = true;
     await prepareExportAssets();
+    for (const font of [state.clock.font, ...(state.label.visible ? [state.label.font] : [])]) {
+        if (!document.fonts.check(`100px ${font}`)) throw new Error('FONT_NOT_LOADED: ' + font);
+    }
     const tl = getTimelineParams();
     for (let frame = job.start; frame < job.end; frame++) {
         if (frame === job.failAt) throw new Error('Injected worker failure');

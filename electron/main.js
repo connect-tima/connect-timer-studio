@@ -108,7 +108,7 @@ async function runSelfTest() {
     const status = await win.webContents.executeJavaScript(`(async () => {
         await window.timerStudioReady;
         state.timer.minutes = 0; state.timer.seconds = 20; state.timer.startHold = 0; state.timer.endHold = 0;
-        state.output.resolution = '3840,2160'; state.output.fps = 30; state.output.bgMode = 'transparent';
+        state.output.resolution = '3840,2160'; state.output.fps = 30; state.output.bgMode = 'transparent'; ${process.env.TIMER_STUDIO_SELFTEST_FONT ? `state.clock.font = ${JSON.stringify(process.env.TIMER_STUDIO_SELFTEST_FONT)};` : ''}
         updateResolutionCanvas();
         if (${JSON.stringify(process.env.TIMER_STUDIO_SELFTEST_MODE)} === 'cancel') {
             const poll = setInterval(() => { if (window.__parallelExport) { clearInterval(poll); cancelExport(); } }, 25);

@@ -31,6 +31,8 @@ class ParallelExport {
             const appRoot = path.resolve(__dirname, '..').toLowerCase();
             const allowedUrl = (url) => {
                 if (/^(data|blob):/.test(url)) return true;
+                // The app's built-in fonts come from Google Fonts (CSS + font files) — allow only those two hosts.
+                if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url)) return true;
                 if (!/^file:/.test(url)) return false;
                 try { return path.resolve(require('url').fileURLToPath(url.split('?')[0].split('#')[0])).toLowerCase().startsWith(appRoot); } catch (_) { return false; }
             };
