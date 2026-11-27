@@ -5,6 +5,11 @@ contextBridge.exposeInMainWorld('nativeExport', {
     frame: (bytes) => ipcRenderer.invoke('export:frame', bytes),
     finish: () => ipcRenderer.invoke('export:finish'),
     abort: () => ipcRenderer.invoke('export:abort'),
+    onProgress: (callback) => {
+        const listener = (_event, frames) => callback(frames);
+        ipcRenderer.on('export:progress', listener);
+        return () => ipcRenderer.removeListener('export:progress', listener);
+    },
     pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch (e) { return null; } },
 });
 

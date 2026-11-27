@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
 const path = require('path');
-const { EncoderSession } = require('./encoder');
+const { EncoderSession, validate, workerCount } = require('./encoder');
+const { ParallelExport } = require('./parallel-export');
 
 let win = null;
 let session = null;
@@ -12,14 +13,23 @@ function createWindow() {
         webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
     });
     Menu.setApplicationMenu(null);
+    if (process.env.TIMER_STUDIO_SELFTEST) win.webContents.session.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !/^(file|data|blob):/.test(details.url) }));
     // The app is a single local page: never navigate away or open new windows.
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', e => e.preventDefault());
-    win.webContents.on('render-process-gone', () => { if (session) { const s = session; session = null; s.abort(); } });
+    win.webContents.on('render-process-gone', () => {
+        if (session) {
+            const s = session;
+            s.abort().catch(() => {}).finally(() => { if (session === s) session = null; });
+        }
+    });
     // Scale the whole UI with the window: 1x up to 1500px wide, up to 2x on a 4K-wide window.
     const fitZoom = () => { const w = win.getContentBounds().width; win.webContents.setZoomFactor(Math.max(1, Math.min(2, w / 1500))); };
     win.on('resize', fitZoom); win.on('maximize', fitZoom); win.on('unmaximize', fitZoom);
     win.webContents.on('did-finish-load', fitZoom);
+    // Closing the editor quits the app (hidden export workers would otherwise keep it alive);
+    // 'before-quit' below aborts a running export and cleans up first.
+    win.on('closed', () => app.quit());
     win.loadFile(path.join(__dirname, '..', 'index.html'));
 }
 
@@ -30,6 +40,7 @@ ipcMain.handle('export:start', async (e, opts) => {
     if (session || starting) return { ok: false, error: 'An export is already running.' };
     starting = true;
     try {
+        validate(opts);
         const ext = opts.transparent ? 'mov' : 'mp4';
         const res = process.env.TIMER_STUDIO_SELFTEST ? { filePath: process.env.TIMER_STUDIO_SELFTEST } : await dialog.showSaveDialog(win, {
             title: 'Save timer video',
@@ -38,12 +49,20 @@ ipcMain.handle('export:start', async (e, opts) => {
         });
         if (res.canceled || !res.filePath) return { ok: false, canceled: true };
         try {
-            session = new EncoderSession({
+            const encoderOpts = {
                 width: opts.width, height: opts.height, fps: opts.fps, totalFrames: opts.totalFrames,
                 transparent: !!opts.transparent, audioPath: opts.audioPath || null, outPath: res.filePath,
-            });
+                parallelCompatible: opts.parallelCompatible,
+            };
+            if (workerCount(encoderOpts) > 1) {
+                session = new ParallelExport(encoderOpts, opts.snapshot, frames => {
+                    if (win && !win.isDestroyed()) win.webContents.send('export:progress', frames);
+                });
+                session.running = session.run();
+            } else session = new EncoderSession(encoderOpts);
         } catch (err) { return { ok: false, error: err.message }; }
-        return { ok: true, path: res.filePath };
+        return { ok: true, path: res.filePath, parallel: session instanceof ParallelExport, workers: workerCount(opts) };
+    } catch (err) { return { ok: false, error: err.message };
     } finally { starting = false; }
 });
 
@@ -71,14 +90,15 @@ ipcMain.handle('export:frame', async (e, data) => {
 
 ipcMain.handle('export:finish', async (e) => {
     if (!fromApp(e) || !session) return { code: -1, stderr: 'No export running' };
-    const s = session; session = null;
-    return await s.finish();
+    const s = session;
+    try { return await (s.running || s.finish()); }
+    finally { if (session === s) session = null; }
 });
 
 ipcMain.handle('export:abort', async (e) => {
     if (!fromApp(e) || !session) return;
-    const s = session; session = null;
-    await s.abort();
+    const s = session;
+    try { await s.abort(); } finally { if (session === s) session = null; }
 });
 
 // Dev self-test: TIMER_STUDIO_SELFTEST=<out.mov> exports a 20 s timer at 4K through the real UI code, then quits.
@@ -86,16 +106,23 @@ async function runSelfTest() {
     await new Promise(r => win.webContents.once('did-finish-load', r));
     const t0 = Date.now();
     const status = await win.webContents.executeJavaScript(`(async () => {
+        await window.timerStudioReady;
         state.timer.minutes = 0; state.timer.seconds = 20; state.timer.startHold = 0; state.timer.endHold = 0;
         state.output.resolution = '3840,2160'; state.output.fps = 30; state.output.bgMode = 'transparent';
         updateResolutionCanvas();
+        if (${JSON.stringify(process.env.TIMER_STUDIO_SELFTEST_MODE)} === 'cancel') {
+            const poll = setInterval(() => { if (window.__parallelExport) { clearInterval(poll); cancelExport(); } }, 25);
+        }
         await exportVideo();
         return document.getElementById('statusText').innerText;
     })()`);
     const t = await win.webContents.executeJavaScript('window.__exportTiming');
     console.log('SELFTEST timing (ms/frame):', JSON.stringify(Object.fromEntries(Object.entries(t).map(([k,v]) => [k, +(v/600).toFixed(1)]))));
     console.log('SELFTEST status:', status, `(${((Date.now() - t0) / 1000).toFixed(1)}s total)`);
-    app.exit(0);
+    console.log('SELFTEST throughput:', (600 / ((Date.now() - t0) / 1000)).toFixed(1), 'fps', 'worker override:', process.env.TIMER_STUDIO_EXPORT_WORKERS || 'auto');
+    const mode = process.env.TIMER_STUDIO_SELFTEST_MODE;
+    const expected = mode === 'cancel' ? 'Export cancelled.' : mode === 'failure' ? 'Export failed:' : 'Done!';
+    app.exit(status.startsWith(expected) ? 0 : 1);
 }
 
 app.whenReady().then(() => { createWindow(); if (process.env.TIMER_STUDIO_SELFTEST) runSelfTest().catch(e => { console.error(e); app.exit(1); }); });

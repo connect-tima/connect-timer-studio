@@ -59,6 +59,9 @@
     .undo-row button { flex: 0 0 auto; padding: 6px 10px; font-size: 0.85rem; }
     .progress-outer { background:#333; border-radius:6px; height:8px; overflow:hidden; display:none; margin: 8px 0; }
     .progress-inner { background: linear-gradient(135deg, var(--accent), var(--accent2)); height:100%; width:0%; }
+    .preview-panel.export-focus .status { font-size: 1.5rem; color: #fff; font-weight: 600; margin: 16px 0; }
+    .preview-panel.export-focus .progress-outer { height: 22px; border-radius: 11px; margin: 12px 0 18px; }
+    #fastExportNotice { display: none; background: #1e2a38; border: 1px solid #2f4a68; border-radius: 10px; padding: 18px 20px; color: #cfe3ff; font-size: 0.95rem; line-height: 1.5; text-align: center; margin-bottom: 10px; }
     .status { font-size: 0.85rem; color: #ccc; text-align:center; margin: 4px 0; }
     .action-area { display:flex; gap:8px; margin-top: 8px; }
     .color-mode-row { display:flex; gap:8px; margin-bottom:8px; }
@@ -403,6 +406,7 @@
         <div class="canvas-wrapper">
             <canvas id="timerCanvas" width="1920" height="1080"></canvas>
         </div>
+        <div id="fastExportNotice">⚡ <strong>Fast export is running</strong> — the live preview is turned off while <span id="fastExportWorkers">several</span> background workers render your video in parallel. Nothing is wrong; the progress below is the real status.</div>
         <div class="undo-row">
             <button class="secondary" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button>
             <button class="secondary" id="redoBtn" title="Redo (Ctrl+Shift+Z)">↷ Redo</button>
@@ -741,6 +745,7 @@ function autosaveDraft() {
 // field like `snapEnabled` into `undefined` (falsy) instead of leaving it at its default.
 function deepMergeDefaults(target, source) {
     for (const key of Object.keys(source || {})) {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
         const sv = source[key];
         if (sv && typeof sv === 'object' && !Array.isArray(sv) && target[key] && typeof target[key] === 'object') {
             deepMergeDefaults(target[key], sv);
@@ -1436,9 +1441,10 @@ const BUILTIN_FONT_GROUPS = [
 let customFonts = []; // [{name, family, dataUrl}] — persisted to localStorage
 const FONT_SELECT_IDS = ['clockFont', 'labelFont'];
 
+function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function renderFontSelects() {
     const customHtml = customFonts.length
-        ? `<optgroup label="Your Uploaded Fonts">${customFonts.map(f => `<option value="'${f.family}', sans-serif">${f.name}</option>`).join('')}</optgroup>`
+        ? `<optgroup label="Your Uploaded Fonts">${customFonts.map(f => `<option value="'${escHtml(f.family)}', sans-serif">${escHtml(f.name)}</option>`).join('')}</optgroup>`
         : '';
     const builtinHtml = BUILTIN_FONT_GROUPS.map(g =>
         `<optgroup label="${g.label}">${g.options.map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</optgroup>`
@@ -1567,7 +1573,10 @@ async function getFfmpeg() {
 function setProgress(pct) { progressOuter.style.display='block'; progressInner.style.width = Math.max(0,Math.min(100,pct))+'%'; }
 
 function toggleExport() { isExporting ? cancelExport() : exportVideo(); }
-function cancelExport() { exportCancelled = true; statusText.innerText = "Cancelling after current frame..."; }
+function cancelExport() {
+    exportCancelled = true; statusText.innerText = "Cancelling after current frame...";
+    if (window.__parallelExport && window.nativeExport) window.nativeExport.abort().catch(() => {});
+}
 
 async function exportVideo() {
     previewStop();
@@ -1663,16 +1672,29 @@ function sendFrame(arrayBuffer) {
     if (!exportPort) return window.nativeExport.frame(new Uint8Array(arrayBuffer)); // slower fallback
     return new Promise((resolve, reject) => { portWaiters.push({ resolve, reject }); exportPort.postMessage(new Uint8Array(arrayBuffer)); });
 }
+// While workers render in hidden windows the main canvas isn't updating, so hide it (and the timeline card),
+// explain why, and make the progress info the star of the panel.
+function setFastExportView(on, workers) {
+    document.querySelector('.canvas-wrapper').style.display = on ? 'none' : '';
+    const timelineCard = document.getElementById('previewScrub').closest('.card');
+    if (timelineCard) timelineCard.style.display = on ? 'none' : '';
+    document.getElementById('fastExportNotice').style.display = on ? 'block' : 'none';
+    if (workers) document.getElementById('fastExportWorkers').innerText = workers;
+    document.querySelector('.preview-panel').classList.toggle('export-focus', on);
+}
 async function exportVideoNative(totalFrames, fps, tl) {
     isExporting = true; exportCancelled = false; suppressHandles = true;
     startBtn.innerHTML = "⏹️ Cancel Export"; startBtn.classList.add("stop-btn");
     setProgress(0);
-    let started = false, finished = false, inFlight = null;
+    let started = false, finished = false, inFlight = null, removeProgress = null;
     const timing = { draw: 0, readback: 0, waitEncoder: 0, send: 0 };
     window.__exportTiming = timing;
     const editorPanel = document.querySelector('.editor-panel');
     editorPanel.inert = true; editorPanel.style.opacity = '0.5'; // no edits (or resolution changes) mid-export
     try {
+        await window.timerStudioReady;
+        await prepareExportAssets();
+        if (exportCancelled) throw new Error('cancelled');
         const isTransparent = state.output.bgMode === 'transparent';
         const audioFileInput = document.getElementById('audioFile').files[0];
         const audioPath = audioFileInput ? window.nativeExport.pathForFile(audioFileInput) : null;
@@ -1680,10 +1702,29 @@ async function exportVideoNative(totalFrames, fps, tl) {
         const W = canvas.width, H = canvas.height;
         const begin = await window.nativeExport.start({
             width: W, height: H, fps, totalFrames, transparent: isTransparent, audioPath,
+            snapshot: { state: snapshot(), fonts: customFonts },
+            parallelCompatible: exportFontsAvailableOffline(),
         });
         if (!begin.ok) { statusText.innerText = begin.canceled ? "Export cancelled." : ("Export failed: " + begin.error); return; }
         started = true;
         const t0 = performance.now();
+        if (exportCancelled) throw new Error('cancelled');
+        if (begin.parallel) {
+            window.__parallelExport = true;
+            setFastExportView(true, begin.workers);
+            removeProgress = window.nativeExport.onProgress(frames => {
+                const rate = frames / Math.max((performance.now() - t0) / 1000, 0.001);
+                const eta = Math.round((totalFrames - frames) / Math.max(rate, 0.001));
+                statusText.innerText = frames === totalFrames ? 'Finishing file...' : `Rendering frame ${frames} / ${totalFrames} (${rate.toFixed(1)} fps, ~${eta}s left, ${begin.workers} workers)...`;
+                setProgress((frames / totalFrames) * 95);
+            });
+            const result = await window.nativeExport.finish();
+            finished = true;
+            if (exportCancelled) throw new Error('cancelled');
+            if (result.code !== 0) throw new Error(result.stderr);
+            setProgress(100); statusText.innerText = `Done! Saved to ${begin.path}`;
+            return;
+        }
         // inFlight overlaps drawing the next frame with ffmpeg consuming the previous one
         for (let i = 0; i < totalFrames; i++) {
             if (exportCancelled) throw new Error('cancelled');
@@ -1722,6 +1763,9 @@ async function exportVideoNative(totalFrames, fps, tl) {
         if (err && err.message === 'cancelled') statusText.innerText = "Export cancelled.";
         else { console.error(err); statusText.innerText = "Export failed: " + (err && err.message ? err.message.slice(0, 200) : err); }
     } finally {
+        if (removeProgress) removeProgress();
+        window.__parallelExport = false;
+        setFastExportView(false);
         editorPanel.inert = false; editorPanel.style.opacity = '';
         isExporting = false; suppressHandles = false;
         startBtn.innerHTML = "📤 Export Video"; startBtn.classList.remove("stop-btn");
@@ -1739,7 +1783,7 @@ function populateTemplateSelect() {
     const sel = document.getElementById('templateSelect');
     const names = Object.keys(getTemplates()).sort();
     const prev = sel.value;
-    sel.innerHTML = names.length ? names.map(n => `<option value="${n}">${n}</option>`).join('') : '<option value="">No saved templates</option>';
+    sel.innerHTML = names.length ? names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('') : '<option value="">No saved templates</option>';
     if (names.includes(prev)) sel.value = prev;
 }
 document.getElementById('templateSaveBtn').addEventListener('click', () => {
@@ -1810,7 +1854,43 @@ document.getElementById('libraryRestoreFile').addEventListener('change', async (
 /* =========================================================================
    INIT
    ========================================================================= */
-document.fonts.ready.then(async () => {
+const isExportWorker = new URLSearchParams(location.search).get('exportWorker') === '1';
+function exportFontsAvailableOffline() {
+    const fonts = [state.clock.font, ...(state.label.visible ? [state.label.font] : [])];
+    return fonts.every(font => {
+        const family = font.split(',')[0].trim().replace(/^['"]|['"]$/g, '');
+        return customFonts.some(f => f.family === family) || !Array.from(document.fonts).some(f => f.family.replace(/^['"]|['"]$/g, '') === family && f.status === 'loaded');
+    });
+}
+async function prepareExportAssets() {
+    await document.fonts.ready;
+    await Promise.all([state.clock.font, state.label.font].map(font => document.fonts.load(`100px ${font}`)));
+    if (state.logo.dataUrl && (!logoImage || logoImage.src !== state.logo.dataUrl)) {
+        const img = new Image();
+        img.src = state.logo.dataUrl;
+        await img.decode();
+        logoImage = img;
+    } else if (logoImage && !logoImage.complete) await logoImage.decode();
+}
+window.renderExportSegment = async (job, writeFrame, progress) => {
+    replaceState(job.snapshot.state);
+    for (const font of job.snapshot.fonts || []) await registerCustomFont(font);
+    updateResolutionCanvas();
+    suppressHandles = true;
+    await prepareExportAssets();
+    const tl = getTimelineParams();
+    for (let frame = job.start; frame < job.end; frame++) {
+        if (frame === job.failAt) throw new Error('Injected worker failure');
+        const st = computeFrameState(frame * 1000 / job.encoder.fps, tl);
+        render(st.text, st.progressPct, st.isUrgent);
+        if (ctx.isContextLost && ctx.isContextLost()) throw new Error('Canvas context lost (GPU problem)');
+        const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        if (ctx.isContextLost && ctx.isContextLost()) throw new Error('Canvas context lost (GPU problem)');
+        await writeFrame(image.data);
+        if ((frame - job.start) % 5 === 0 || frame === job.end - 1) progress(frame - job.start + 1);
+    }
+};
+window.timerStudioReady = isExportWorker ? Promise.resolve() : document.fonts.ready.then(async () => {
     await loadCustomFontsFromStorage();
     loadDraft();
     pushAllToControls();
