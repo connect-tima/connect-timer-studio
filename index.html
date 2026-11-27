@@ -666,6 +666,7 @@ function autosaveDraft() {
 // field like `snapEnabled` into `undefined` (falsy) instead of leaving it at its default.
 function deepMergeDefaults(target, source) {
     for (const key of Object.keys(source || {})) {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
         const sv = source[key];
         if (sv && typeof sv === 'object' && !Array.isArray(sv) && target[key] && typeof target[key] === 'object') {
             deepMergeDefaults(target[key], sv);
@@ -1283,9 +1284,10 @@ const BUILTIN_FONT_GROUPS = [
 let customFonts = []; // [{name, family, dataUrl}] — persisted to localStorage
 const FONT_SELECT_IDS = ['clockFont', 'labelFont'];
 
+function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function renderFontSelects() {
     const customHtml = customFonts.length
-        ? `<optgroup label="Your Uploaded Fonts">${customFonts.map(f => `<option value="'${f.family}', sans-serif">${f.name}</option>`).join('')}</optgroup>`
+        ? `<optgroup label="Your Uploaded Fonts">${customFonts.map(f => `<option value="'${escHtml(f.family)}', sans-serif">${escHtml(f.name)}</option>`).join('')}</optgroup>`
         : '';
     const builtinHtml = BUILTIN_FONT_GROUPS.map(g =>
         `<optgroup label="${g.label}">${g.options.map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</optgroup>`
@@ -1624,7 +1626,7 @@ function populateTemplateSelect() {
     const sel = document.getElementById('templateSelect');
     const names = Object.keys(getTemplates()).sort();
     const prev = sel.value;
-    sel.innerHTML = names.length ? names.map(n => `<option value="${n}">${n}</option>`).join('') : '<option value="">No saved templates</option>';
+    sel.innerHTML = names.length ? names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('') : '<option value="">No saved templates</option>';
     if (names.includes(prev)) sel.value = prev;
 }
 document.getElementById('templateSaveBtn').addEventListener('click', () => {
@@ -1724,7 +1726,9 @@ window.renderExportSegment = async (job, writeFrame, progress) => {
         if (frame === job.failAt) throw new Error('Injected worker failure');
         const st = computeFrameState(frame * 1000 / job.encoder.fps, tl);
         render(st.text, st.progressPct, st.isUrgent);
+        if (ctx.isContextLost && ctx.isContextLost()) throw new Error('Canvas context lost (GPU problem)');
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        if (ctx.isContextLost && ctx.isContextLost()) throw new Error('Canvas context lost (GPU problem)');
         await writeFrame(image.data);
         if ((frame - job.start) % 5 === 0 || frame === job.end - 1) progress(frame - job.start + 1);
     }

@@ -27,27 +27,42 @@ class ParallelExport {
             const worker = { window, pid: null, frames: 0, reject, done: false };
             this.workers.push(worker);
             window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-            if (window.webContents.session) window.webContents.session.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !/^(file|data|blob):/.test(details.url) }));
-            window.webContents.on('will-navigate', e => e.preventDefault());
+            const wc = window.webContents; // captured: stays valid for comparisons even after the window is destroyed
+            const appRoot = path.resolve(__dirname, '..').toLowerCase();
+            const allowedUrl = (url) => {
+                if (/^(data|blob):/.test(url)) return true;
+                if (!/^file:/.test(url)) return false;
+                try { return path.resolve(require('url').fileURLToPath(url.split('?')[0].split('#')[0])).toLowerCase().startsWith(appRoot); } catch (_) { return false; }
+            };
+            if (wc.session) wc.session.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !allowedUrl(details.url) }));
+            wc.on('will-navigate', e => e.preventDefault());
+            wc.on('will-frame-navigate', e => e.preventDefault());
             const message = (channel, handler) => {
-                const listener = (event, value) => { if (event.sender === window.webContents) handler(value); };
+                const listener = (event, value) => { if (event.sender === wc) handler(value); };
                 this.services.ipcMain.on(channel, listener);
                 worker.listeners.push([channel, listener]);
             };
             worker.listeners = [];
-            const fail = error => { if (!worker.done) { worker.done = true; reject(error); } };
-            message('worker:pid', pid => { if (Number.isInteger(pid) && pid > 0) worker.pid = pid; });
+            let watchdog = null;
+            const arm = () => {
+                clearTimeout(watchdog);
+                watchdog = setTimeout(() => fail(new Error('Export worker stalled (no progress for 90 s)')), 90000);
+            };
+            const fail = error => { clearTimeout(watchdog); if (!worker.done) { worker.done = true; reject(error); } };
+            message('worker:pid', pid => { if (Number.isInteger(pid) && pid > 0) worker.pid = pid; arm(); });
             message('worker:progress', frames => {
+                arm();
                 worker.frames = Math.max(worker.frames, Math.min(range.end - range.start, frames));
                 this.onProgress(this.workers.reduce((sum, item) => sum + item.frames, 0));
             });
-            message('worker:done', () => { worker.done = true; worker.pid = null; resolve(); });
+            message('worker:done', () => { clearTimeout(watchdog); worker.done = true; worker.pid = null; resolve(); });
             message('worker:error', error => { worker.pid = null; fail(new Error(error)); });
             message('worker:aborted', () => { worker.pid = null; if (worker.abortResolve) worker.abortResolve(); });
-            window.webContents.on('render-process-gone', () => fail(new Error('Export worker stopped unexpectedly')));
+            wc.on('render-process-gone', () => fail(new Error('Export worker stopped unexpectedly')));
             window.on('closed', () => fail(new Error('Export worker closed unexpectedly')));
-            window.webContents.once('did-finish-load', () => {
-                if (this.cancelled) return fail(new Error('cancelled'));
+            arm();
+            wc.once('did-finish-load', () => {
+                if (this.cancelled || this.stopping) return fail(new Error('cancelled'));
                 window.webContents.send('worker:run', {
                     ...range, index, snapshot: this.snapshot,
                     failAt: process.env.TIMER_STUDIO_SELFTEST_MODE === 'failure' && index === 0 ? range.start + 3 : null,
@@ -69,6 +84,7 @@ class ParallelExport {
             const result = await new Promise(resolve => {
                 let stderr = '';
                 this.concat = this.services.spawn(ffmpegPath(), concatArgs({ ...this.opts, listPath }), { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+                this.concatClosed = new Promise(done => { this.concat.once('close', done); this.concat.once('error', done); });
                 this.concat.stderr.on('data', data => { stderr = (stderr + data).slice(-4000); });
                 this.concat.once('error', error => resolve({ code: -1, stderr: error.message }));
                 this.concat.once('close', code => resolve({ code, stderr }));
@@ -104,9 +120,11 @@ class ParallelExport {
             if (worker.pid) {
                 const pid = worker.pid;
                 try { process.kill(pid, 'SIGKILL'); } catch (_) {}
-                // A crashed renderer cannot await its child. Wait for this owned PID to exit
-                // before destroying the window or removing the segment it may still hold.
-                while (true) {
+                // A crashed or hung renderer cannot await its child: destroy its window, then wait (bounded)
+                // for this owned PID to exit before the segment it may still hold is removed.
+                try { if (!worker.window.isDestroyed()) worker.window.destroy(); } catch (_) {}
+                const deadline = Date.now() + 5000;
+                while (Date.now() < deadline) {
                     try { process.kill(pid, 0); } catch (_) { break; }
                     await new Promise(resolve => setTimeout(resolve, 25));
                 }
@@ -114,8 +132,11 @@ class ParallelExport {
             }
             if (!worker.done) { worker.done = true; worker.reject(new Error('cancelled')); }
         }));
-        if (this.concat && this.concat.exitCode === null) {
-            await new Promise(resolve => { this.concat.once('close', resolve); this.concat.kill(); });
+        if (this.concat && this.concat.pid && this.concat.exitCode === null && this.concat.signalCode === null) {
+            const hardKill = setTimeout(() => { try { this.concat.kill('SIGKILL'); } catch (_) {} }, 3000);
+            try { this.concat.kill(); } catch (_) {}
+            await Promise.race([this.concatClosed, new Promise(resolve => setTimeout(resolve, 6000))]);
+            clearTimeout(hardKill);
         }
     }
 
@@ -124,7 +145,7 @@ class ParallelExport {
             for (const [channel, listener] of worker.listeners) this.services.ipcMain.removeListener(channel, listener);
             if (!worker.window.isDestroyed()) worker.window.destroy();
         }
-        fs.rmSync(this.temp, { recursive: true, force: true }); // session-owned scratch only
+        try { fs.rmSync(this.temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch (_) {} // session-owned scratch only
         if (!this.result && this.concat && this.concat.pid) {
             try { fs.unlinkSync(this.opts.outPath); } catch (_) {}
         }

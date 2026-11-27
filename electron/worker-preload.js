@@ -9,6 +9,7 @@ ipcRenderer.on('worker:abort', async () => {
     ipcRenderer.send('worker:aborted');
 });
 ipcRenderer.on('worker:run', async (_event, job) => {
+    if (cancelled) return; // an abort already arrived: never spawn an ffmpeg
     try {
         encoder = new EncoderSession(job.encoder);
         ipcRenderer.send('worker:pid', encoder.proc.pid);

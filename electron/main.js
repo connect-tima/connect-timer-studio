@@ -27,6 +27,9 @@ function createWindow() {
     const fitZoom = () => { const w = win.getContentBounds().width; win.webContents.setZoomFactor(Math.max(1, Math.min(2, w / 1500))); };
     win.on('resize', fitZoom); win.on('maximize', fitZoom); win.on('unmaximize', fitZoom);
     win.webContents.on('did-finish-load', fitZoom);
+    // Closing the editor quits the app (hidden export workers would otherwise keep it alive);
+    // 'before-quit' below aborts a running export and cleans up first.
+    win.on('closed', () => app.quit());
     win.loadFile(path.join(__dirname, '..', 'index.html'));
 }
 
