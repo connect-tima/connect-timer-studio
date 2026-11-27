@@ -323,7 +323,7 @@
                         </select></div>
                     <div><label>Effect</label>
                         <select id="backdropEffect">
-                            <option value="none">None</option><option value="glow">Outer glow</option><option value="innerGlow">Inner glow</option>
+                            <option value="none">None</option><option value="glow">Outer glow (outside only)</option><option value="innerGlow">Inner glow</option>
                             <option value="innerShadow">Inner shadow</option><option value="gloss">Glossy shine</option><option value="vignette">Vignette edges</option>
                             <option value="raised">Raised 3D edge</option><option value="outline2">Second outline</option><option value="scanlines">Scanlines</option>
                             <option value="grain">Film grain</option>
@@ -1022,7 +1022,7 @@ function hexA(hex, a) {
 }
 
 // Traces the backdrop outline for `shape` around box {x,y,w,h} (center-based) as the current path.
-function traceBackdropPath(shape, box, cornerPx) {
+function traceBackdropPath(shape, box, cornerPx, appendToPath = false) {
     const l = box.x-box.w/2, t = box.y-box.h/2, r = box.x+box.w/2, btm = box.y+box.h/2, cx = box.x, cy = box.y;
     const w = Math.max(0, box.w), h = Math.max(0, box.h);
     const poly = pts => { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); };
@@ -1030,7 +1030,7 @@ function traceBackdropPath(shape, box, cornerPx) {
         const [a,b2,c,d] = corners.map(on => on ? Math.min(rad, w/2, h/2) : 0);
         ctx.moveTo(l+a,t); ctx.arcTo(r,t,r,btm,b2); ctx.arcTo(r,btm,l,btm,c); ctx.arcTo(l,btm,l,t,d); ctx.arcTo(l,t,r,t,a); ctx.closePath();
     };
-    ctx.beginPath();
+    if (!appendToPath) ctx.beginPath();
     switch (shape) {
         case 'rect': ctx.rect(l, t, w, h); break;
         case 'pill': rr(Math.min(w,h)/2); break;
@@ -1081,24 +1081,42 @@ function drawBackdrop(text) {
     const opacity = b.opacity/100;
     ctx.save();
 
-    // --- effects that sit behind the fill ---
-    if (b.effect === 'glow' && strength > 0) {
-        const s = ref*0.06*strength;
-        ctx.save(); ctx.globalAlpha = opacity; ctx.filter = `blur(${s/2}px)`;
-        path(); ctx.strokeStyle = effectColor; ctx.lineWidth = s; ctx.stroke(); ctx.restore();
-    }
-    if (b.effect === 'raised' && strength > 0) {
-        const d = ref*0.025*strength;
-        ctx.save(); ctx.globalAlpha = opacity; ctx.translate(0, d); path(); ctx.fillStyle = effectColor; ctx.fill(); ctx.restore();
-    }
+    // Shadow and behind-the-box effects are clipped to OUTSIDE the shape, so they never show
+    // through (or recolor) a see-through fill — like a normal drop shadow in design apps.
+    const outsideOnly = (fn) => {
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, canvas.width, canvas.height);
+        traceBackdropPath(b.shape, box, corner, true); ctx.clip('evenodd');
+        fn(); ctx.restore();
+    };
 
-    // --- fill (with drop shadow) ---
+    // --- effects that sit behind the fill ---
+    // Outer glow: shines only around the outside, and does NOT fade with the background's
+    // opacity, so it still shows when the background itself is fully transparent.
+    if (b.effect === 'glow' && strength > 0) outsideOnly(() => {
+        const far = canvas.width*3;
+        ctx.shadowColor = effectColor; ctx.shadowBlur = ref*(0.01 + 0.07*strength);
+        ctx.shadowOffsetX = far; ctx.shadowOffsetY = 0;
+        ctx.translate(-far, 0); ctx.fillStyle = '#000';
+        const passes = strength > 0.66 ? 3 : strength > 0.33 ? 2 : 1; // stacking makes it brighter
+        for (let i = 0; i < passes; i++) { path(); ctx.fill(); }
+    });
+    if (b.effect === 'raised' && strength > 0) outsideOnly(() => {
+        const d = ref*0.025*strength;
+        ctx.globalAlpha = opacity; ctx.translate(0, d); path(); ctx.fillStyle = effectColor; ctx.fill();
+    });
+
+    // --- drop shadow: draw the shape far off-canvas so only its shadow lands here, outside the shape ---
+    const shBlur = ref*b.shadowBlur/100, shX = ref*b.shadowOffsetX/100, shY = ref*b.shadowOffsetY/100;
+    if (b.colorMode !== 'none' && (shBlur > 0 || shX || shY)) outsideOnly(() => {
+        const far = canvas.width*3;
+        ctx.globalAlpha = opacity;
+        ctx.shadowColor = b.shadowColor; ctx.shadowBlur = shBlur; ctx.shadowOffsetX = shX + far; ctx.shadowOffsetY = shY;
+        ctx.translate(-far, 0); path(); ctx.fillStyle = '#000'; ctx.fill();
+    });
+
+    // --- fill ---
     path();
     ctx.globalAlpha = opacity;
-    ctx.shadowColor = b.shadowColor;
-    ctx.shadowBlur = ref*b.shadowBlur/100;
-    ctx.shadowOffsetX = ref*b.shadowOffsetX/100;
-    ctx.shadowOffsetY = ref*b.shadowOffsetY/100;
     const a = (b.angle||0)*Math.PI/180;
     const linear = () => {
         const dx = Math.cos(a)*box.w/2, dy = Math.sin(a)*box.h/2;
