@@ -323,7 +323,7 @@
                         </select></div>
                     <div><label>Effect</label>
                         <select id="backdropEffect">
-                            <option value="none">None</option><option value="glow">Outer glow (outside only)</option><option value="innerGlow">Inner glow</option>
+                            <option value="none">None</option><option value="innerGlow">Inner glow</option>
                             <option value="innerShadow">Inner shadow</option><option value="gloss">Glossy shine</option><option value="vignette">Vignette edges</option>
                             <option value="raised">Raised 3D edge</option><option value="outline2">Second outline</option><option value="scanlines">Scanlines</option>
                             <option value="grain">Film grain</option>
@@ -336,10 +336,30 @@
                     <div class="col"><span class="sval" id="v_backdropBorderWidth">Border width</span><input type="range" id="backdropBorderWidth" min="0" max="5" step="0.1"></div>
                     <div><label>Border color</label><input type="color" id="backdropBorderColor"></div>
                     <div class="col"><span class="sval" id="v_backdropBorderOpacity">Border opacity</span><input type="range" id="backdropBorderOpacity" min="0" max="100" step="1"></div>
-                    <div class="col"><span class="sval" id="v_backdropShadowBlur">Shadow blur</span><input type="range" id="backdropShadowBlur" min="0" max="50" step="1"></div>
-                    <div><label>Shadow color</label><input type="color" id="backdropShadowColor"></div>
-                    <div class="col"><span class="sval" id="v_backdropShadowOffsetX">Shadow X</span><input type="range" id="backdropShadowOffsetX" min="-20" max="20" step="0.5"></div>
-                    <div class="col"><span class="sval" id="v_backdropShadowOffsetY">Shadow Y</span><input type="range" id="backdropShadowOffsetY" min="-20" max="20" step="0.5"></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Shadow <span class="hint" style="font-weight:normal;">(outside the backdrop only)</span></div>
+                <div class="grid2">
+                    <div><label>Color</label><input type="color" id="backdropShadowColor"></div>
+                    <div class="col"><span class="sval" id="v_backdropShadowOpacity">Opacity</span><input type="range" id="backdropShadowOpacity" min="0" max="100" step="1"></div>
+                    <div class="col"><span class="sval" id="v_backdropShadowBlur">Blur</span><input type="range" id="backdropShadowBlur" min="0" max="50" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropShadowSpread">Size</span><input type="range" id="backdropShadowSpread" min="-10" max="30" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropShadowOffsetX">X</span><input type="range" id="backdropShadowOffsetX" min="-30" max="30" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropShadowOffsetY">Y</span><input type="range" id="backdropShadowOffsetY" min="-30" max="30" step="0.5"></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Glow <span class="hint" style="font-weight:normal;">(shines outside only; works with a fully transparent backdrop)</span><span style="float:right;"><input type="checkbox" id="backdropGlowEnabled" style="width:auto;"> <span style="font-size:0.7em;color:#ccc;">Enable</span></span></div>
+                <div class="grid2">
+                    <div><label>Color</label><input type="color" id="backdropGlowColor"></div>
+                    <div class="col"><span class="sval" id="v_backdropGlowOpacity">Opacity</span><input type="range" id="backdropGlowOpacity" min="0" max="100" step="1"></div>
+                    <div class="col"><span class="sval" id="v_backdropGlowSize">Glow size</span><input type="range" id="backdropGlowSize" min="0.5" max="25" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropGlowIntensity">Intensity</span><input type="range" id="backdropGlowIntensity" min="1" max="5" step="1"></div>
+                    <div class="col"><span class="sval" id="v_backdropGlowSpread">Spread</span><input type="range" id="backdropGlowSpread" min="-10" max="30" step="0.5"></div>
+                    <div></div>
+                    <div class="col"><span class="sval" id="v_backdropGlowOffsetX">X</span><input type="range" id="backdropGlowOffsetX" min="-30" max="30" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropGlowOffsetY">Y</span><input type="range" id="backdropGlowOffsetY" min="-30" max="30" step="0.5"></div>
                 </div>
             </div>
         </div>
@@ -513,7 +533,9 @@ function defaultState() {
                     opacity: 90, borderWidth: 0, borderColor: '#ffffff', borderOpacity: 100,
                     shadowBlur: 0, shadowColor: '#000000', shadowOffsetX: 0, shadowOffsetY: 2,
                     offsetX: 0, offsetY: 0, stretchX: 0, stretchY: 0, patternSize: 3,
-                    borderStyle: 'solid', effect: 'none', effectColor: '#00e5ff', effectStrength: 50 },
+                    borderStyle: 'solid', effect: 'none', effectColor: '#00e5ff', effectStrength: 50,
+                    shadowOpacity: null /* null = older save: use the backdrop opacity (see migrateState) */, shadowSpread: 0,
+                    glowEnabled: false, glowColor: '#00e5ff', glowOpacity: 100, glowSize: 4, glowIntensity: 2, glowSpread: 0, glowOffsetX: 0, glowOffsetY: 0 },
         label: { visible: false, text: '', font: "'Montserrat', sans-serif", color: '#ffffff',
                  scale: 0.08, opacity: 1.0, x: 50, y: 15 },
         logo: { visible: false, dataUrl: null, naturalW: 0, naturalH: 0, scale: 0.2, opacity: 1.0, x: 50, y: 88 },
@@ -526,6 +548,7 @@ function defaultState() {
     };
 }
 let state = defaultState();
+migrateState(state);
 
 const canvas = document.getElementById('timerCanvas');
 const ctx = canvas.getContext('2d', { alpha: true });
@@ -631,6 +654,16 @@ const BINDINGS = [
     ['backdropEffect', s => s.backdrop.effect, (s,v) => s.backdrop.effect = v, 'select'],
     ['backdropEffectColor', s => s.backdrop.effectColor, (s,v) => s.backdrop.effectColor = v, 'color'],
     ['backdropEffectStrength', s => s.backdrop.effectStrength, (s,v) => s.backdrop.effectStrength = parseFloat(v), 'range'],
+    ['backdropShadowOpacity', s => s.backdrop.shadowOpacity, (s,v) => s.backdrop.shadowOpacity = parseFloat(v), 'range'],
+    ['backdropShadowSpread', s => s.backdrop.shadowSpread, (s,v) => s.backdrop.shadowSpread = parseFloat(v), 'range'],
+    ['backdropGlowEnabled', s => s.backdrop.glowEnabled, (s,v) => s.backdrop.glowEnabled = v, 'checkbox'],
+    ['backdropGlowColor', s => s.backdrop.glowColor, (s,v) => s.backdrop.glowColor = v, 'color'],
+    ['backdropGlowOpacity', s => s.backdrop.glowOpacity, (s,v) => s.backdrop.glowOpacity = parseFloat(v), 'range'],
+    ['backdropGlowSize', s => s.backdrop.glowSize, (s,v) => s.backdrop.glowSize = parseFloat(v), 'range'],
+    ['backdropGlowIntensity', s => s.backdrop.glowIntensity, (s,v) => s.backdrop.glowIntensity = parseInt(v), 'range'],
+    ['backdropGlowSpread', s => s.backdrop.glowSpread, (s,v) => s.backdrop.glowSpread = parseFloat(v), 'range'],
+    ['backdropGlowOffsetX', s => s.backdrop.glowOffsetX, (s,v) => s.backdrop.glowOffsetX = parseFloat(v), 'range'],
+    ['backdropGlowOffsetY', s => s.backdrop.glowOffsetY, (s,v) => s.backdrop.glowOffsetY = parseFloat(v), 'range'],
 
     ['labelVisible', s => s.label.visible, (s,v) => s.label.visible = v, 'checkbox'],
     ['labelText', s => s.label.text, (s,v) => s.label.text = v, 'text'],
@@ -744,7 +777,10 @@ const SLIDER_META = {
     backdropWidth:{p:'Width: ',s:'%',d:1}, backdropHeight:{p:'Height: ',s:'%',d:1}, backdropRadius:{p:'Radius: ',s:'%',d:0},
     backdropAngle:{p:'Angle: ',s:'°',d:0}, backdropOpacity:{p:'Opacity: ',s:'%',d:0},
     backdropBorderWidth:{p:'Border: ',s:'% canvas',d:1}, backdropBorderOpacity:{p:'Border opacity: ',s:'%',d:0},
-    backdropShadowBlur:{p:'Shadow blur: ',s:'% canvas',d:0}, backdropShadowOffsetX:{p:'Shadow X: ',s:'%',d:1}, backdropShadowOffsetY:{p:'Shadow Y: ',s:'%',d:1},
+    backdropShadowBlur:{p:'Blur: ',s:'%',d:1}, backdropShadowOffsetX:{p:'X: ',s:'%',d:1}, backdropShadowOffsetY:{p:'Y: ',s:'%',d:1},
+    backdropShadowOpacity:{p:'Opacity: ',s:'%',d:0}, backdropShadowSpread:{p:'Size: ',s:'%',d:1},
+    backdropGlowOpacity:{p:'Opacity: ',s:'%',d:0}, backdropGlowSize:{p:'Glow size: ',s:'%',d:1}, backdropGlowIntensity:{p:'Intensity: ',s:'x',d:0},
+    backdropGlowSpread:{p:'Spread: ',s:'%',d:1}, backdropGlowOffsetX:{p:'X: ',s:'%',d:1}, backdropGlowOffsetY:{p:'Y: ',s:'%',d:1},
     backdropOffsetX:{p:'Move X: ',s:'%',d:1}, backdropOffsetY:{p:'Move Y: ',s:'%',d:1},
     backdropStretchX:{p:'Extra width: ',s:'%',d:1}, backdropStretchY:{p:'Extra height: ',s:'%',d:1},
     backdropPatternSize:{p:'Pattern size: ',s:'',d:1}, backdropEffectStrength:{p:'Effect strength: ',s:'%',d:0},
@@ -821,7 +857,21 @@ function deepMergeDefaults(target, source) {
 // default rather than silently keeping whatever `state` happened to hold before this call.
 function replaceState(obj) {
     const merged = deepMergeDefaults(defaultState(), obj || {});
+    migrateState(merged);
     Object.assign(state, merged);
+}
+// Upgrades settings saved by older versions so they keep looking the same.
+function migrateState(s) {
+    const b = s.backdrop;
+    if (!b) return;
+    // Shadow used to share the backdrop's opacity.
+    if (b.shadowOpacity == null) b.shadowOpacity = b.opacity;
+    // Glow used to be one of the "Effect" choices.
+    if (b.effect === 'glow') {
+        Object.assign(b, { glowEnabled: true, glowColor: b.effectColor, glowOpacity: 100,
+            glowSize: 1 + 7*(b.effectStrength ?? 50)/100, glowIntensity: (b.effectStrength ?? 50) > 66 ? 3 : (b.effectStrength ?? 50) > 33 ? 2 : 1 });
+        b.effect = 'none';
+    }
 }
 
 function loadDraft() {
@@ -1090,29 +1140,34 @@ function drawBackdrop(text) {
     };
 
     // --- effects that sit behind the fill ---
-    // Outer glow: shines only around the outside, and does NOT fade with the background's
-    // opacity, so it still shows when the background itself is fully transparent.
-    if (b.effect === 'glow' && strength > 0) outsideOnly(() => {
-        const far = canvas.width*3;
-        ctx.shadowColor = effectColor; ctx.shadowBlur = ref*(0.01 + 0.07*strength);
-        ctx.shadowOffsetX = far; ctx.shadowOffsetY = 0;
-        ctx.translate(-far, 0); ctx.fillStyle = '#000';
-        const passes = strength > 0.66 ? 3 : strength > 0.33 ? 2 : 1; // stacking makes it brighter
-        for (let i = 0; i < passes; i++) { path(); ctx.fill(); }
-    });
+    // Draws only the blurred "shadow" of the shape (grown by `spread` px, moved by dx/dy), outside the
+    // backdrop. The shape itself is drawn far off-canvas so just its shadow lands here.
+    // Used for both the drop shadow and the glow; neither depends on the backdrop's own opacity.
+    const shadowOnly = ({ color, alpha, blur, spread, dx, dy, passes = 1 }) => {
+        if (alpha <= 0) return;
+        outsideOnly(() => {
+            const far = canvas.width*3;
+            ctx.globalAlpha = Math.min(1, alpha);
+            ctx.shadowColor = color; ctx.shadowBlur = Math.max(0, blur);
+            ctx.shadowOffsetX = dx + far; ctx.shadowOffsetY = dy;
+            ctx.translate(-far, 0); ctx.fillStyle = '#000';
+            for (let i = 0; i < passes; i++) { path(grow(spread)); ctx.fill(); } // stacking = brighter
+        });
+    };
+
+    // Glow: shines around the outside only, so it still works with a fully transparent backdrop.
+    if (b.glowEnabled) shadowOnly({ color: b.glowColor, alpha: (b.glowOpacity ?? 100)/100, blur: ref*(b.glowSize ?? 4)/100,
+        spread: ref*(b.glowSpread || 0)/100, dx: ref*(b.glowOffsetX || 0)/100, dy: ref*(b.glowOffsetY || 0)/100,
+        passes: Math.max(1, Math.min(5, b.glowIntensity || 2)) });
     if (b.effect === 'raised' && strength > 0) outsideOnly(() => {
         const d = ref*0.025*strength;
         ctx.globalAlpha = opacity; ctx.translate(0, d); path(); ctx.fillStyle = effectColor; ctx.fill();
     });
 
     // --- drop shadow: draw the shape far off-canvas so only its shadow lands here, outside the shape ---
-    const shBlur = ref*b.shadowBlur/100, shX = ref*b.shadowOffsetX/100, shY = ref*b.shadowOffsetY/100;
-    if (b.colorMode !== 'none' && (shBlur > 0 || shX || shY)) outsideOnly(() => {
-        const far = canvas.width*3;
-        ctx.globalAlpha = opacity;
-        ctx.shadowColor = b.shadowColor; ctx.shadowBlur = shBlur; ctx.shadowOffsetX = shX + far; ctx.shadowOffsetY = shY;
-        ctx.translate(-far, 0); path(); ctx.fillStyle = '#000'; ctx.fill();
-    });
+    const shBlur = ref*b.shadowBlur/100, shX = ref*b.shadowOffsetX/100, shY = ref*b.shadowOffsetY/100, shSpread = ref*(b.shadowSpread || 0)/100;
+    if (shBlur > 0 || shX || shY || shSpread > 0)
+        shadowOnly({ color: b.shadowColor, alpha: (b.shadowOpacity ?? b.opacity)/100, blur: shBlur, spread: shSpread, dx: shX, dy: shY });
 
     // --- fill ---
     path();
