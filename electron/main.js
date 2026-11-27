@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, screen } = require('electron');
 const path = require('path');
 const { EncoderSession, validate, workerCount } = require('./encoder');
 const { ParallelExport } = require('./parallel-export');
@@ -8,8 +8,10 @@ let session = null;
 let starting = false; // true while the save dialog is open
 
 function createWindow() {
+    // Never open bigger than the screen we're on (remote-desktop sessions are often smaller).
+    const area = screen.getPrimaryDisplay().workAreaSize;
     win = new BrowserWindow({
-        width: 1500, height: 950, backgroundColor: '#121212', title: 'Connect Timer Studio',
+        width: Math.min(1500, area.width), height: Math.min(950, area.height), backgroundColor: '#121212', title: 'Connect Timer Studio',
         webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
     });
     Menu.setApplicationMenu(null);
@@ -23,10 +25,25 @@ function createWindow() {
             s.abort().catch(() => {}).finally(() => { if (session === s) session = null; });
         }
     });
-    // Scale the whole UI with the window: 1x up to 1500px wide, up to 2x on a 4K-wide window.
-    const fitZoom = () => { const w = win.getContentBounds().width; win.webContents.setZoomFactor(Math.max(1, Math.min(2, w / 1500))); };
+    // Scale the whole UI to the window, both ways: shrinks on small screens (e.g. a remote-desktop
+    // session) and grows on big ones. The layout is designed for about 1500x950.
+    // Ctrl + / Ctrl - adjust it by hand on top of that, Ctrl 0 resets.
+    let userZoom = 1;
+    const fitZoom = () => {
+        const { width: w, height: h } = win.getContentBounds();
+        const fit = Math.min(w / 1500, h / 950);
+        win.webContents.setZoomFactor(Math.max(0.4, Math.min(2.5, fit * userZoom)));
+    };
     win.on('resize', fitZoom); win.on('maximize', fitZoom); win.on('unmaximize', fitZoom);
     win.webContents.on('did-finish-load', fitZoom);
+    win.webContents.on('before-input-event', (e, input) => {
+        if (input.type !== 'keyDown' || !input.control) return;
+        if (input.key === '=' || input.key === '+') userZoom = Math.min(2, userZoom * 1.1);
+        else if (input.key === '-') userZoom = Math.max(0.5, userZoom / 1.1);
+        else if (input.key === '0') userZoom = 1;
+        else return;
+        e.preventDefault(); fitZoom();
+    });
     // Closing the editor quits the app (hidden export workers would otherwise keep it alive);
     // 'before-quit' below aborts a running export and cleans up first.
     win.on('closed', () => app.quit());

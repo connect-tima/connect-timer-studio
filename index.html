@@ -279,7 +279,13 @@
                 <select id="backdropTarget" style="margin-bottom:10px;">
                     <option value="whole">Whole timer (fit)</option><option value="clock">Clock only (fit)</option><option value="progress">Progress only (fit)</option><option value="manual">Manual rectangle</option>
                 </select>
-                <div id="backdropFitRow" class="col" style="margin-bottom:10px;"><span class="sval" id="v_backdropPadding">Padding</span><input type="range" id="backdropPadding" min="0" max="30" step="0.5"></div>
+                <div id="backdropFitRow" class="quad" style="margin-bottom:10px;">
+                    <div class="col"><span class="sval" id="v_backdropPadding">Padding</span><input type="range" id="backdropPadding" min="0" max="30" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropOffsetX">Move X</span><input type="range" id="backdropOffsetX" min="-50" max="50" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropOffsetY">Move Y</span><input type="range" id="backdropOffsetY" min="-50" max="50" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropStretchX">Extra width</span><input type="range" id="backdropStretchX" min="-20" max="60" step="0.5"></div>
+                    <div class="col"><span class="sval" id="v_backdropStretchY">Extra height</span><input type="range" id="backdropStretchY" min="-20" max="60" step="0.5"></div>
+                </div>
                 <div id="backdropManualRow" class="quad" style="margin-bottom:10px;">
                     <div class="col"><span class="sval" id="v_backdropX">X</span><input type="range" id="backdropX" min="0" max="100" step="0.5"></div>
                     <div class="col"><span class="sval" id="v_backdropY">Y</span><input type="range" id="backdropY" min="0" max="100" step="0.5"></div>
@@ -287,14 +293,43 @@
                     <div class="col"><span class="sval" id="v_backdropHeight">Height</span><input type="range" id="backdropHeight" min="1" max="100" step="0.5"></div>
                 </div>
                 <label>Shape</label>
-                <select id="backdropShape" style="margin-bottom:8px;"><option value="rounded">Rounded rectangle</option><option value="pill">Pill</option><option value="ellipse">Ellipse</option></select>
-                <div id="backdropRadiusRow" class="col" style="margin-bottom:10px;"><span class="sval" id="v_backdropRadius">Radius</span><input type="range" id="backdropRadius" min="0" max="50" step="1"></div>
+                <select id="backdropShape" style="margin-bottom:8px;">
+                    <option value="rect">Sharp rectangle</option><option value="rounded">Rounded rectangle</option><option value="pill">Pill</option>
+                    <option value="ellipse">Ellipse</option><option value="circle">Circle</option><option value="chamfer">Cut corners</option>
+                    <option value="hexagon">Hexagon</option><option value="octagon">Octagon</option><option value="diamond">Diamond</option>
+                    <option value="slant">Slanted (parallelogram)</option><option value="tag">Tag / arrow</option><option value="ribbon">Ribbon banner</option>
+                    <option value="ticket">Ticket (notched sides)</option><option value="bubble">Speech bubble</option><option value="leaf">Leaf (two round corners)</option>
+                </select>
+                <div id="backdropRadiusRow" class="col" style="margin-bottom:10px;"><span class="sval" id="v_backdropRadius">Corner size</span><input type="range" id="backdropRadius" min="0" max="50" step="1"></div>
                 <label>Fill</label>
-                <select id="backdropColorMode" style="margin-bottom:8px;"><option value="solid">Solid</option><option value="gradient">Gradient</option></select>
-                <div style="margin-bottom:8px;"><label>Start color</label><input type="color" id="backdropColor"></div>
+                <select id="backdropColorMode" style="margin-bottom:8px;">
+                    <option value="solid">Solid</option><option value="gradient">Linear gradient</option><option value="radial">Radial gradient</option>
+                    <option value="split">Two-tone split</option><option value="glass">Frosted glass</option><option value="stripes">Stripes</option>
+                    <option value="dots">Polka dots</option><option value="grid">Grid lines</option><option value="checker">Checkerboard</option>
+                    <option value="none">No fill (border only)</option>
+                </select>
+                <div style="margin-bottom:8px;"><label>Main color</label><input type="color" id="backdropColor"></div>
                 <div id="backdropGradientRow" class="grid2" style="margin-bottom:8px;">
-                    <div><label>End color</label><input type="color" id="backdropColor2"></div>
+                    <div><label>Second color</label><input type="color" id="backdropColor2"></div>
                     <div><label>Angle</label><input type="range" id="backdropAngle" min="0" max="360" step="1"><span class="sval" id="v_backdropAngle">0°</span></div>
+                    <div id="backdropPatternRow" class="col"><span class="sval" id="v_backdropPatternSize">Pattern size</span><input type="range" id="backdropPatternSize" min="0.5" max="15" step="0.5"></div>
+                </div>
+                <div class="grid2" style="margin-bottom:8px;">
+                    <div><label>Border style</label>
+                        <select id="backdropBorderStyle">
+                            <option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option>
+                            <option value="double">Double line</option><option value="neon">Neon glow</option><option value="corners">Corner accents</option>
+                            <option value="inset">Inset line</option><option value="gradient">Gradient (main → border color)</option>
+                        </select></div>
+                    <div><label>Effect</label>
+                        <select id="backdropEffect">
+                            <option value="none">None</option><option value="glow">Outer glow</option><option value="innerGlow">Inner glow</option>
+                            <option value="innerShadow">Inner shadow</option><option value="gloss">Glossy shine</option><option value="vignette">Vignette edges</option>
+                            <option value="raised">Raised 3D edge</option><option value="outline2">Second outline</option><option value="scanlines">Scanlines</option>
+                            <option value="grain">Film grain</option>
+                        </select></div>
+                    <div id="backdropEffectColorRow"><label>Effect color</label><input type="color" id="backdropEffectColor"></div>
+                    <div id="backdropEffectStrengthRow" class="col"><span class="sval" id="v_backdropEffectStrength">Effect strength</span><input type="range" id="backdropEffectStrength" min="0" max="100" step="1"></div>
                 </div>
                 <div class="grid2">
                     <div class="col"><span class="sval" id="v_backdropOpacity">Opacity</span><input type="range" id="backdropOpacity" min="0" max="100" step="1"></div>
@@ -414,11 +449,13 @@
             <button class="secondary" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button>
             <button class="secondary" id="redoBtn" title="Redo (Ctrl+Shift+Z)">↷ Redo</button>
             <div class="row" style="flex:1;justify-content:flex-end;gap:14px;">
-                <span class="row" style="gap:5px;"><input type="checkbox" id="snapEnabled" style="width:auto;"><span style="font-size:0.75rem;color:#ccc;">Snap</span></span>
+                <select id="snapEnabled" style="width:auto;padding:4px 6px;" title="Snap to grid while dragging, or move freely (hold Alt to switch temporarily)"><option value="true">🧲 Snap to grid</option><option value="false">✋ Free form</option></select>
+                <select id="gridStep" style="width:auto;padding:4px 6px;" title="Grid size"><option value="2.5">Grid 2.5%</option><option value="5">Grid 5%</option><option value="10">Grid 10%</option></select>
                 <span class="row" style="gap:5px;"><input type="checkbox" id="showGuides" style="width:auto;"><span style="font-size:0.75rem;color:#ccc;">Show Guides</span></span>
             </div>
         </div>
 
+        <div class="hint" style="margin:-4px 0 8px;">Drag anything on the preview to move it. Drag empty space to move everything together. Hold Alt while dragging to switch between snap and free.</div>
         <div class="card" style="margin-bottom:10px;">
             <div class="card-title" style="margin-bottom:8px;">▶ Preview Timeline <span id="previewReadout" style="float:right;color:#03dac6;font-family:monospace;font-weight:normal;text-transform:none;">0.0s</span></div>
             <input type="range" id="previewScrub" min="0" max="1000" step="1" value="0" style="width:100%;margin-bottom:8px;">
@@ -474,7 +511,9 @@ function defaultState() {
         backdrop: { enabled: false, target: 'whole', padding: 5, x: 50, y: 50, width: 60, height: 30,
                     shape: 'rounded', radius: 12, colorMode: 'solid', color: '#20242c', color2: '#414b5c', angle: 90,
                     opacity: 90, borderWidth: 0, borderColor: '#ffffff', borderOpacity: 100,
-                    shadowBlur: 0, shadowColor: '#000000', shadowOffsetX: 0, shadowOffsetY: 2 },
+                    shadowBlur: 0, shadowColor: '#000000', shadowOffsetX: 0, shadowOffsetY: 2,
+                    offsetX: 0, offsetY: 0, stretchX: 0, stretchY: 0, patternSize: 3,
+                    borderStyle: 'solid', effect: 'none', effectColor: '#00e5ff', effectStrength: 50 },
         label: { visible: false, text: '', font: "'Montserrat', sans-serif", color: '#ffffff',
                  scale: 0.08, opacity: 1.0, x: 50, y: 15 },
         logo: { visible: false, dataUrl: null, naturalW: 0, naturalH: 0, scale: 0.2, opacity: 1.0, x: 50, y: 88 },
@@ -483,7 +522,7 @@ function defaultState() {
             { c: '#ff00cc', s: 0 }, { c: '#3333ff', s: 50 }, { c: '#00ffcc', s: 100 }, { c: '#ffffff', s: 75 }, { c: '#000000', s: 100 }
         ] },
         output: { bgMode: 'transparent', resolution: '1920,1080', fps: 30 },
-        ui: { showGuides: false, snapEnabled: true }
+        ui: { showGuides: false, snapEnabled: true, gridStep: 5 }
     };
 }
 let state = defaultState();
@@ -583,6 +622,15 @@ const BINDINGS = [
     ['backdropShadowColor', s => s.backdrop.shadowColor, (s,v) => s.backdrop.shadowColor = v, 'color'],
     ['backdropShadowOffsetX', s => s.backdrop.shadowOffsetX, (s,v) => s.backdrop.shadowOffsetX = parseFloat(v), 'range'],
     ['backdropShadowOffsetY', s => s.backdrop.shadowOffsetY, (s,v) => s.backdrop.shadowOffsetY = parseFloat(v), 'range'],
+    ['backdropOffsetX', s => s.backdrop.offsetX, (s,v) => s.backdrop.offsetX = parseFloat(v), 'range'],
+    ['backdropOffsetY', s => s.backdrop.offsetY, (s,v) => s.backdrop.offsetY = parseFloat(v), 'range'],
+    ['backdropStretchX', s => s.backdrop.stretchX, (s,v) => s.backdrop.stretchX = parseFloat(v), 'range'],
+    ['backdropStretchY', s => s.backdrop.stretchY, (s,v) => s.backdrop.stretchY = parseFloat(v), 'range'],
+    ['backdropPatternSize', s => s.backdrop.patternSize, (s,v) => s.backdrop.patternSize = parseFloat(v), 'range'],
+    ['backdropBorderStyle', s => s.backdrop.borderStyle, (s,v) => s.backdrop.borderStyle = v, 'select'],
+    ['backdropEffect', s => s.backdrop.effect, (s,v) => s.backdrop.effect = v, 'select'],
+    ['backdropEffectColor', s => s.backdrop.effectColor, (s,v) => s.backdrop.effectColor = v, 'color'],
+    ['backdropEffectStrength', s => s.backdrop.effectStrength, (s,v) => s.backdrop.effectStrength = parseFloat(v), 'range'],
 
     ['labelVisible', s => s.label.visible, (s,v) => s.label.visible = v, 'checkbox'],
     ['labelText', s => s.label.text, (s,v) => s.label.text = v, 'text'],
@@ -617,7 +665,8 @@ const BINDINGS = [
     ['exportFps', s => s.output.fps, (s,v) => s.output.fps = parseInt(v), 'select'],
 
     ['showGuides', s => s.ui.showGuides, (s,v) => s.ui.showGuides = v, 'checkbox'],
-    ['snapEnabled', s => s.ui.snapEnabled, (s,v) => s.ui.snapEnabled = v, 'checkbox'],
+    ['snapEnabled', s => String(s.ui.snapEnabled !== false), (s,v) => s.ui.snapEnabled = (v === true || v === 'true'), 'select'],
+    ['gridStep', s => String(s.ui.gridStep || 5), (s,v) => s.ui.gridStep = parseFloat(v) || 5, 'select'],
 ];
 const BINDING_MAP = Object.fromEntries(BINDINGS.map(b => [b[0], b]));
 
@@ -653,7 +702,7 @@ BINDINGS.forEach(([id]) => {
 function onLiveChange(id) {
     if (id === 'gradCount') updateGradRowVisibility();
     if (id === 'clockColorMode' || id === 'progColorMode' || id === 'borderColorMode') updateColorModeVisibility();
-    if (id === 'backdropTarget' || id === 'backdropShape' || id === 'backdropColorMode') updateBackdropVisibility();
+    if (id === 'backdropTarget' || id === 'backdropShape' || id === 'backdropColorMode' || id === 'backdropEffect') updateBackdropVisibility();
     if (id === 'resolution') updateResolutionCanvas();
 }
 
@@ -665,9 +714,13 @@ function updateColorModeVisibility() {
 function updateBackdropVisibility() {
     const b = state.backdrop;
     document.getElementById('backdropFitRow').style.display = b.target === 'manual' ? 'none' : 'flex';
-    document.getElementById('backdropManualRow').style.display = b.target === 'manual' ? 'grid' : 'none';
-    document.getElementById('backdropRadiusRow').style.display = b.shape === 'rounded' ? 'flex' : 'none';
-    document.getElementById('backdropGradientRow').style.display = b.colorMode === 'gradient' ? 'grid' : 'none';
+    document.getElementById('backdropManualRow').style.display = b.target === 'manual' ? 'flex' : 'none';
+    document.getElementById('backdropRadiusRow').style.display = ['rounded', 'chamfer', 'bubble', 'leaf'].includes(b.shape) ? 'flex' : 'none';
+    document.getElementById('backdropGradientRow').style.display = ['solid', 'none'].includes(b.colorMode) ? 'none' : 'grid';
+    document.getElementById('backdropPatternRow').style.display = ['stripes', 'dots', 'grid', 'checker'].includes(b.colorMode) ? 'flex' : 'none';
+    const fx = b.effect !== 'none';
+    document.getElementById('backdropEffectColorRow').style.display = fx && b.effect !== 'gloss' ? 'block' : 'none';
+    document.getElementById('backdropEffectStrengthRow').style.display = fx ? 'flex' : 'none';
 }
 function updateGradRowVisibility() {
     for (let i = 0; i < 5; i++) document.getElementById('gradRow' + i).style.display = (i < state.gradient.count) ? 'flex' : 'none';
@@ -692,6 +745,9 @@ const SLIDER_META = {
     backdropAngle:{p:'Angle: ',s:'°',d:0}, backdropOpacity:{p:'Opacity: ',s:'%',d:0},
     backdropBorderWidth:{p:'Border: ',s:'% canvas',d:1}, backdropBorderOpacity:{p:'Border opacity: ',s:'%',d:0},
     backdropShadowBlur:{p:'Shadow blur: ',s:'% canvas',d:0}, backdropShadowOffsetX:{p:'Shadow X: ',s:'%',d:1}, backdropShadowOffsetY:{p:'Shadow Y: ',s:'%',d:1},
+    backdropOffsetX:{p:'Move X: ',s:'%',d:1}, backdropOffsetY:{p:'Move Y: ',s:'%',d:1},
+    backdropStretchX:{p:'Extra width: ',s:'%',d:1}, backdropStretchY:{p:'Extra height: ',s:'%',d:1},
+    backdropPatternSize:{p:'Pattern size: ',s:'',d:1}, backdropEffectStrength:{p:'Effect strength: ',s:'%',d:0},
 };
 function updateSliderReadouts() {
     Object.keys(SLIDER_META).forEach(id => {
@@ -874,8 +930,49 @@ function drawClock(text, isUrgent) {
     ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
 }
 
+// Canvas-pixel boxes (center x/y, w, h) of each visible element, used for click-to-drag on the preview.
+function elementRects(text) {
+    const rects = {};
+    const [clockR, progR] = timerRects(text);
+    rects.clock = clockR;
+    if (progR) rects.progress = progR;
+    const ref = Math.min(canvas.width, canvas.height);
+    const bd = state.border;
+    if (bd.type !== 'none') {
+        const cx = canvas.width*bd.x/100, cy = canvas.height*bd.y/100;
+        rects.border = bd.type === 'circle' ? { x:cx, y:cy, w:ref*0.8*bd.scale, h:ref*0.8*bd.scale }
+                                            : { x:cx, y:cy, w:canvas.width*0.6*bd.scale, h:ref*0.4*bd.scale };
+    }
+    const l = state.label;
+    if (l.visible && l.text) {
+        const fSize = Math.floor(ref * l.scale);
+        ctx.save(); ctx.font = `${fSize}px ${l.font}`; const w = ctx.measureText(l.text).width; ctx.restore();
+        rects.label = { x:canvas.width*l.x/100, y:canvas.height*l.y/100, w, h:fSize*1.2 };
+    }
+    const g = state.logo;
+    if (g.visible && logoImage) {
+        const w = canvas.width*g.scale, h = w*(g.naturalW ? g.naturalH/g.naturalW : 1);
+        rects.logo = { x:canvas.width*g.x/100, y:canvas.height*g.y/100, w, h };
+    }
+    if (state.backdrop.enabled && lastBackdropBox) rects.backdrop = lastBackdropBox;
+    return rects;
+}
+let lastBackdropBox = null;   // last drawn backdrop box (canvas px), for dragging it on the preview
+let lastBackdropBase = null;  // same box before the Move X/Y offset was applied (center, in %)
+
 function backdropBounds(text) {
-    const b = state.backdrop, c = state.clock, p = state.progress;
+    const b = state.backdrop;
+    const bounds = timerRects(text).filter(Boolean);
+    if (b.target === 'clock') return bounds[0];
+    if (b.target === 'progress') return bounds.length > 1 ? bounds[1] : { x:canvas.width/2, y:canvas.height/2, w:0, h:0 };
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    bounds.forEach(r => { left=Math.min(left,r.x-r.w/2); right=Math.max(right,r.x+r.w/2); top=Math.min(top,r.y-r.h/2); bottom=Math.max(bottom,r.y+r.h/2); });
+    return { x:(left+right)/2, y:(top+bottom)/2, w:right-left, h:bottom-top };
+}
+
+// [clock box, progress box or null]
+function timerRects(text) {
+    const c = state.clock, p = state.progress;
     const bounds = [];
     const fSize = Math.floor(Math.min(canvas.width, canvas.height) * c.scale);
     ctx.save(); ctx.font = `${fSize}px ${c.font}`;
@@ -902,51 +999,212 @@ function backdropBounds(text) {
             w = vertical ? thick : len + line; h = vertical ? len + line : thick;
         }
         bounds.push({ x:px, y:py, w, h });
-    }
+    } else bounds.push(null);
+    return bounds;
+}
 
-    if (b.target === 'clock') return bounds[0];
-    if (b.target === 'progress') return bounds.length > 1 ? bounds[1] : { x:canvas.width/2, y:canvas.height/2, w:0, h:0 };
-    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-    bounds.forEach(r => { left=Math.min(left,r.x-r.w/2); right=Math.max(right,r.x+r.w/2); top=Math.min(top,r.y-r.h/2); bottom=Math.max(bottom,r.y+r.h/2); });
-    return { x:(left+right)/2, y:(top+bottom)/2, w:right-left, h:bottom-top };
+// Hex color + alpha (0..1) -> rgba() string.
+function hexA(hex, a) {
+    const n = parseInt(String(hex || '#000000').slice(1), 16) || 0;
+    return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${Math.max(0, Math.min(1, a))})`;
+}
+
+// Traces the backdrop outline for `shape` around box {x,y,w,h} (center-based) as the current path.
+function traceBackdropPath(shape, box, cornerPx) {
+    const l = box.x-box.w/2, t = box.y-box.h/2, r = box.x+box.w/2, btm = box.y+box.h/2, cx = box.x, cy = box.y;
+    const w = Math.max(0, box.w), h = Math.max(0, box.h);
+    const poly = pts => { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); };
+    const rr = (rad, corners = [1,1,1,1]) => { // rounded rect; corners = [tl,tr,br,bl] on/off
+        const [a,b2,c,d] = corners.map(on => on ? Math.min(rad, w/2, h/2) : 0);
+        ctx.moveTo(l+a,t); ctx.arcTo(r,t,r,btm,b2); ctx.arcTo(r,btm,l,btm,c); ctx.arcTo(l,btm,l,t,d); ctx.arcTo(l,t,r,t,a); ctx.closePath();
+    };
+    ctx.beginPath();
+    switch (shape) {
+        case 'rect': ctx.rect(l, t, w, h); break;
+        case 'pill': rr(Math.min(w,h)/2); break;
+        case 'ellipse': ctx.ellipse(cx, cy, w/2, h/2, 0, 0, Math.PI*2); break;
+        case 'circle': ctx.arc(cx, cy, Math.max(w,h)/2, 0, Math.PI*2); break;
+        case 'chamfer': { const k = Math.min(cornerPx, w/2, h/2); poly([[l+k,t],[r-k,t],[r,t+k],[r,btm-k],[r-k,btm],[l+k,btm],[l,btm-k],[l,t+k]]); break; }
+        case 'octagon': { const k = Math.min(w,h)*0.29; poly([[l+k,t],[r-k,t],[r,t+k],[r,btm-k],[r-k,btm],[l+k,btm],[l,btm-k],[l,t+k]]); break; }
+        case 'hexagon': { const k = Math.min(h*0.5, w/4); poly([[l+k,t],[r-k,t],[r,cy],[r-k,btm],[l+k,btm],[l,cy]]); break; }
+        case 'diamond': poly([[cx,t],[r,cy],[cx,btm],[l,cy]]); break;
+        case 'slant': { const k = Math.min(h*0.35, w/3); poly([[l+k,t],[r,t],[r-k,btm],[l,btm]]); break; }
+        case 'tag': { const k = Math.min(h/2, w/3); poly([[l,t],[r-k,t],[r,cy],[r-k,btm],[l,btm]]); break; }
+        case 'ribbon': { const k = Math.min(h*0.3, w/6); poly([[l,t],[r,t],[r-k,cy],[r,btm],[l,btm],[l+k,cy]]); break; }
+        case 'ticket': {
+            const n = Math.min(h*0.18, w/6);
+            ctx.moveTo(l,t); ctx.lineTo(r,t); ctx.lineTo(r,cy-n); ctx.arc(r,cy,n,-Math.PI/2,Math.PI/2,true);
+            ctx.lineTo(r,btm); ctx.lineTo(l,btm); ctx.lineTo(l,cy+n); ctx.arc(l,cy,n,Math.PI/2,-Math.PI/2,true); ctx.closePath(); break;
+        }
+        case 'bubble': {
+            const rad = Math.min(cornerPx, w/2, h/2), tw = Math.min(w*0.08, h*0.25), th = h*0.28;
+            ctx.moveTo(l+rad,t); ctx.arcTo(r,t,r,btm,rad); ctx.arcTo(r,btm,l,btm,rad);
+            ctx.lineTo(cx+tw,btm); ctx.lineTo(cx-tw*0.4,btm+th); ctx.lineTo(cx-tw,btm);
+            ctx.arcTo(l,btm,l,t,rad); ctx.arcTo(l,t,r,t,rad); ctx.closePath(); break;
+        }
+        case 'leaf': rr(cornerPx, [1,0,1,0]); break;
+        default: rr(cornerPx); // 'rounded'
+    }
 }
 
 function drawBackdrop(text) {
     const b = state.backdrop;
-    if (!b.enabled) return;
+    if (!b.enabled) { lastBackdropBox = null; return; }
     const ref = Math.min(canvas.width,canvas.height);
     let box;
     if (b.target === 'manual') box = { x:canvas.width*b.x/100, y:canvas.height*b.y/100, w:canvas.width*b.width/100, h:canvas.height*b.height/100 };
     else {
         box = backdropBounds(text);
         const pad = ref*b.padding/100;
-        box = { ...box, w:box.w+pad*2, h:box.h+pad*2 };
+        box = { ...box, w:Math.max(1, box.w+pad*2+canvas.width*(b.stretchX||0)/100), h:Math.max(1, box.h+pad*2+canvas.height*(b.stretchY||0)/100) };
+        lastBackdropBase = { x:box.x/canvas.width*100, y:box.y/canvas.height*100 };
+        box.x += canvas.width*(b.offsetX||0)/100; box.y += canvas.height*(b.offsetY||0)/100;
     }
-    const left=box.x-box.w/2, top=box.y-box.h/2;
+    lastBackdropBox = box;
+    const corner = ref*b.radius/100;
+    const strength = (b.effectStrength ?? 50)/100;
+    const effectColor = b.effectColor || '#00e5ff';
+    const path = (bx = box) => traceBackdropPath(b.shape, bx, corner);
+    const grow = d => ({ x:box.x, y:box.y, w:box.w+d*2, h:box.h+d*2 });
+    const opacity = b.opacity/100;
     ctx.save();
-    ctx.globalAlpha = b.opacity/100;
+
+    // --- effects that sit behind the fill ---
+    if (b.effect === 'glow' && strength > 0) {
+        const s = ref*0.06*strength;
+        ctx.save(); ctx.globalAlpha = opacity; ctx.filter = `blur(${s/2}px)`;
+        path(); ctx.strokeStyle = effectColor; ctx.lineWidth = s; ctx.stroke(); ctx.restore();
+    }
+    if (b.effect === 'raised' && strength > 0) {
+        const d = ref*0.025*strength;
+        ctx.save(); ctx.globalAlpha = opacity; ctx.translate(0, d); path(); ctx.fillStyle = effectColor; ctx.fill(); ctx.restore();
+    }
+
+    // --- fill (with drop shadow) ---
+    path();
+    ctx.globalAlpha = opacity;
     ctx.shadowColor = b.shadowColor;
     ctx.shadowBlur = ref*b.shadowBlur/100;
     ctx.shadowOffsetX = ref*b.shadowOffsetX/100;
     ctx.shadowOffsetY = ref*b.shadowOffsetY/100;
-    ctx.beginPath();
-    if (b.shape === 'ellipse') ctx.ellipse(box.x,box.y,Math.max(0,box.w/2),Math.max(0,box.h/2),0,0,Math.PI*2);
-    else {
-        const radius = b.shape === 'pill' ? Math.min(box.w,box.h)/2 : Math.min(ref*b.radius/100,box.w/2,box.h/2);
-        ctx.moveTo(left+radius,top); ctx.arcTo(left+box.w,top,left+box.w,top+box.h,radius);
-        ctx.arcTo(left+box.w,top+box.h,left,top+box.h,radius); ctx.arcTo(left,top+box.h,left,top,radius);
-        ctx.arcTo(left,top,left+box.w,top,radius); ctx.closePath();
+    const a = (b.angle||0)*Math.PI/180;
+    const linear = () => {
+        const dx = Math.cos(a)*box.w/2, dy = Math.sin(a)*box.h/2;
+        const g = ctx.createLinearGradient(box.x-dx,box.y-dy,box.x+dx,box.y+dy); g.addColorStop(0,b.color); g.addColorStop(1,b.color2); return g;
+    };
+    const mode = b.colorMode;
+    if (mode === 'none') {
+        // border-only: nothing to fill, but keep the drop shadow for the border below
+    } else {
+        if (mode === 'gradient') ctx.fillStyle = linear();
+        else if (mode === 'radial') {
+            const g = ctx.createRadialGradient(box.x,box.y,0,box.x,box.y,Math.max(box.w,box.h)/2);
+            g.addColorStop(0,b.color); g.addColorStop(1,b.color2); ctx.fillStyle = g;
+        } else if (mode === 'split') {
+            const dx = Math.cos(a)*box.w/2, dy = Math.sin(a)*box.h/2;
+            const g = ctx.createLinearGradient(box.x-dx,box.y-dy,box.x+dx,box.y+dy);
+            g.addColorStop(0,b.color); g.addColorStop(0.5,b.color); g.addColorStop(0.5,b.color2); g.addColorStop(1,b.color2); ctx.fillStyle = g;
+        } else if (mode === 'glass') {
+            const g = ctx.createLinearGradient(box.x, box.y-box.h/2, box.x, box.y+box.h/2);
+            g.addColorStop(0, hexA(b.color, 0.75)); g.addColorStop(1, hexA(b.color2, 0.45)); ctx.fillStyle = g;
+        } else ctx.fillStyle = b.color;
+        ctx.fill();
     }
-    if (b.colorMode === 'gradient') {
-        const a=b.angle*Math.PI/180, dx=Math.cos(a)*box.w/2, dy=Math.sin(a)*box.h/2;
-        const grad=ctx.createLinearGradient(box.x-dx,box.y-dy,box.x+dx,box.y+dy);
-        grad.addColorStop(0,b.color); grad.addColorStop(1,b.color2); ctx.fillStyle=grad;
-    } else ctx.fillStyle=b.color;
-    ctx.fill();
     ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetX=0; ctx.shadowOffsetY=0;
+
+    // --- patterns and inner effects, clipped to the shape ---
+    const clipped = (fn) => { ctx.save(); path(); ctx.clip(); fn(); ctx.restore(); };
+    // Area that patterns/effects must cover: the shape's real extent (a circle or bubble tail reaches past the box).
+    const ext = b.shape === 'circle' ? { w:Math.max(box.w,box.h), h:Math.max(box.w,box.h) } : { w:box.w, h:box.h*(b.shape === 'bubble' ? 1.3 : 1) };
+    const left = box.x-ext.w/2, top = box.y-(b.shape === 'bubble' ? box.h/2 : ext.h/2), span = Math.hypot(ext.w, ext.h);
+    const EW = ext.w, EH = ext.h;
+    if (['stripes','dots','grid','checker'].includes(mode)) clipped(() => {
+        const cell = Math.max(2, ref*(b.patternSize||3)/100);
+        ctx.fillStyle = b.color2; ctx.strokeStyle = b.color2;
+        if (mode === 'stripes') {
+            ctx.translate(box.x, box.y); ctx.rotate(a);
+            for (let x = -span; x < span; x += cell*2) ctx.fillRect(x, -span, cell, span*2);
+        } else if (mode === 'dots') {
+            const rDot = cell*0.28;
+            ctx.beginPath();
+            for (let y = top + cell/2, row = 0; y < top+EH+cell; y += cell, row++)
+                for (let x = left + cell/2 + (row%2 ? cell/2 : 0); x < left+EW+cell; x += cell) { ctx.moveTo(x+rDot, y); ctx.arc(x, y, rDot, 0, Math.PI*2); }
+            ctx.fill();
+        } else if (mode === 'grid') {
+            ctx.lineWidth = Math.max(1, cell*0.08); ctx.beginPath();
+            for (let x = left; x <= left+EW; x += cell) { ctx.moveTo(x, top); ctx.lineTo(x, top+EH); }
+            for (let y = top; y <= top+EH; y += cell) { ctx.moveTo(left, y); ctx.lineTo(left+EW, y); }
+            ctx.stroke();
+        } else {
+            for (let y = top, row = 0; y < top+EH; y += cell, row++)
+                for (let x = left + (row%2 ? cell : 0); x < left+EW; x += cell*2) ctx.fillRect(x, y, cell, cell);
+        }
+    });
+    if (mode === 'glass') clipped(() => { // soft top shine
+        const g = ctx.createLinearGradient(0, top, 0, top+EH*0.55);
+        g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(left, top, EW, EH*0.55);
+    });
+    if (strength > 0) {
+        if (b.effect === 'innerGlow' || b.effect === 'innerShadow') clipped(() => {
+            const s = ref*0.05*strength;
+            ctx.filter = `blur(${s/2}px)`; ctx.strokeStyle = effectColor; ctx.lineWidth = s;
+            if (b.effect === 'innerShadow') ctx.translate(0, s*0.4);
+            path(); ctx.stroke();
+        });
+        if (b.effect === 'gloss') clipped(() => {
+            const g = ctx.createLinearGradient(0, top, 0, top+EH/2);
+            g.addColorStop(0, `rgba(255,255,255,${0.55*strength})`); g.addColorStop(1, `rgba(255,255,255,${0.08*strength})`);
+            ctx.fillStyle = g; ctx.fillRect(left, top, EW, EH/2);
+        });
+        if (b.effect === 'vignette') clipped(() => {
+            const g = ctx.createRadialGradient(box.x, box.y, Math.min(EW,EH)*0.25, box.x, box.y, Math.max(EW,EH)*0.7);
+            g.addColorStop(0, hexA(effectColor, 0)); g.addColorStop(1, hexA(effectColor, 0.9*strength));
+            ctx.fillStyle = g; ctx.fillRect(left, top, EW, EH);
+        });
+        if (b.effect === 'scanlines') clipped(() => {
+            const gap = Math.max(3, ref*0.006); ctx.fillStyle = hexA(effectColor, 0.6*strength);
+            for (let y = top; y < top+EH; y += gap*2) ctx.fillRect(left, y, EW, gap);
+        });
+        if (b.effect === 'grain') clipped(() => { // fixed (seeded) speckle so every frame and export worker matches
+            const seeded = i => { const x = Math.sin(i*12.9898)*43758.5453; return x - Math.floor(x); };
+            const n = Math.round(1500*strength), dot = Math.max(1, ref*0.0025);
+            ctx.fillStyle = hexA(effectColor, 0.5);
+            for (let i = 0; i < n; i++) ctx.fillRect(left + seeded(i)*EW, top + seeded(i+7919)*EH, dot, dot);
+        });
+    }
+
+    // --- border ---
     if (b.borderWidth > 0) {
-        ctx.globalAlpha=b.borderOpacity/100; ctx.strokeStyle=b.borderColor; ctx.lineWidth=ref*b.borderWidth/100;
-        ctx.stroke();
+        const lw = ref*b.borderWidth/100;
+        ctx.globalAlpha = b.borderOpacity/100; ctx.strokeStyle = b.borderColor; ctx.lineWidth = lw;
+        const style = b.borderStyle || 'solid';
+        if (style === 'dashed') { ctx.setLineDash([lw*4, lw*2.5]); path(); ctx.stroke(); }
+        else if (style === 'dotted') { ctx.setLineDash([0.01, lw*2]); ctx.lineCap = 'round'; path(); ctx.stroke(); }
+        else if (style === 'double') { ctx.lineWidth = lw/2.5; path(grow(lw*0.75)); ctx.stroke(); path(grow(-lw*0.75)); ctx.stroke(); }
+        else if (style === 'neon') {
+            ctx.shadowColor = b.borderColor; ctx.shadowBlur = lw*6; path(); ctx.stroke();
+            ctx.shadowBlur = lw*2; ctx.stroke(); ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = lw*0.35; ctx.stroke();
+        } else if (style === 'corners') {
+            const k = Math.min(box.w, box.h)*0.25, r2 = left+box.w, b2 = top+box.h;
+            ctx.lineCap = 'square'; ctx.beginPath();
+            ctx.moveTo(left, top+k); ctx.lineTo(left, top); ctx.lineTo(left+k, top);
+            ctx.moveTo(r2-k, top); ctx.lineTo(r2, top); ctx.lineTo(r2, top+k);
+            ctx.moveTo(r2, b2-k); ctx.lineTo(r2, b2); ctx.lineTo(r2-k, b2);
+            ctx.moveTo(left+k, b2); ctx.lineTo(left, b2); ctx.lineTo(left, b2-k);
+            ctx.stroke();
+        } else if (style === 'inset') { path(grow(-lw*2)); ctx.stroke(); }
+        else if (style === 'gradient') { ctx.strokeStyle = (() => {
+            const dx = Math.cos(a)*box.w/2, dy = Math.sin(a)*box.h/2;
+            const g = ctx.createLinearGradient(box.x-dx,box.y-dy,box.x+dx,box.y+dy); g.addColorStop(0,b.color); g.addColorStop(1,b.borderColor); return g;
+        })(); path(); ctx.stroke(); }
+        else { path(); ctx.stroke(); }
+        ctx.setLineDash([]); ctx.lineCap = 'butt';
+    }
+    if (b.effect === 'outline2' && strength > 0) {
+        ctx.globalAlpha = opacity; ctx.strokeStyle = effectColor; ctx.lineWidth = Math.max(2, ref*0.004);
+        path(grow(ref*0.02*strength + ref*0.004)); ctx.stroke();
     }
     ctx.restore();
 }
@@ -1143,7 +1401,16 @@ const DRAGGABLE = [
     { key:'border', color:'#bb86fc', label:'Border', active:() => state.border.type!=='none', get:()=>[state.border.x,state.border.y], set:(x,y)=>{state.border.x=x;state.border.y=y;} },
     { key:'label', color:'#ffd700', label:'Label', active:() => state.label.visible, get:()=>[state.label.x,state.label.y], set:(x,y)=>{state.label.x=x;state.label.y=y;} },
     { key:'logo', color:'#66ff66', label:'Logo', active:() => state.logo.visible, get:()=>[state.logo.x,state.logo.y], set:(x,y)=>{state.logo.x=x;state.logo.y=y;} },
+    // Backdrop: Manual moves its X/Y; the fit modes move its Move X/Y offset from where it fits.
+    { key:'backdrop', color:'#ff9800', label:'Backdrop', active:() => state.backdrop.enabled && !!lastBackdropBox,
+      get:() => lastBackdropBox ? [lastBackdropBox.x/canvas.width*100, lastBackdropBox.y/canvas.height*100] : [state.backdrop.x, state.backdrop.y],
+      set:(x,y) => {
+          const b = state.backdrop;
+          if (b.target === 'manual') { b.x = x; b.y = y; }
+          else if (lastBackdropBase) { b.offsetX = Math.max(-50, Math.min(50, x - lastBackdropBase.x)); b.offsetY = Math.max(-50, Math.min(50, y - lastBackdropBase.y)); }
+      } },
 ];
+let lastRenderText = '';
 
 const GUIDE_COLORS = { grid: 'rgba(255,255,255,0.35)', center: 'rgba(255,255,255,0.7)', align: 'rgba(0,255,255,0.9)', mirror: 'rgba(255,165,0,0.95)' };
 let activeSnapGuides = []; // [{axis:'x'|'y', pos, kind, note?}] — populated during a drag, cleared on drop
@@ -1157,6 +1424,17 @@ function drawHandlesAndGuides() {
         ctx.beginPath(); ctx.moveTo(canvas.width/2,0); ctx.lineTo(canvas.width/2,canvas.height); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0,canvas.height/2); ctx.lineTo(canvas.width,canvas.height/2); ctx.stroke();
         ctx.setLineDash([]);
+    }
+
+    // While dragging with snap on, show the grid faintly so it's clear where things will land.
+    if (dragTarget && snapActive()) {
+        const step = state.ui.gridStep || 5;
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.beginPath();
+        for (let g = step; g < 100; g += step) {
+            const x = Math.round(canvas.width*g/100) + 0.5, y = Math.round(canvas.height*g/100) + 0.5;
+            ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y);
+        }
+        ctx.stroke();
     }
 
     // Live snap feedback while dragging: full-span guide lines, colored by what they snapped to.
@@ -1193,6 +1471,7 @@ function drawHandlesAndGuides() {
 }
 
 function render(text, progressPct, isUrgent) {
+    lastRenderText = text;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     if (state.output.bgMode !== 'transparent') {
         ctx.globalAlpha = 1.0;
@@ -1228,10 +1507,9 @@ function canvasPos(evt) {
     const rect = canvas.getBoundingClientRect();
     return { x: (clientX-rect.left) * (canvas.width/rect.width), y: (clientY-rect.top) * (canvas.height/rect.height) };
 }
-function dragStart(e) {
-    if (isExporting) return;
-    const pos = canvasPos(e);
-    const threshold = Math.min(canvas.width, canvas.height) * 0.06;
+// What's under the pointer: a handle dot first, then the topmost element body, else null (empty space).
+function hitTest(pos) {
+    const threshold = Math.min(canvas.width, canvas.height) * 0.03;
     let best = null, bestDist = Infinity;
     DRAGGABLE.forEach(d => {
         if (!d.active()) return;
@@ -1239,17 +1517,44 @@ function dragStart(e) {
         const dist = Math.hypot(pos.x - canvas.width*xPct/100, pos.y - canvas.height*yPct/100);
         if (dist < threshold && dist < bestDist) { best = d; bestDist = dist; }
     });
-    if (best) { dragTarget = best; canvas.style.cursor = 'grabbing'; e.preventDefault(); }
+    if (best) return best;
+    const rects = elementRects(lastRenderText);
+    for (const key of ['logo', 'label', 'clock', 'progress', 'border', 'backdrop']) { // top of the stack first
+        const r = rects[key], d = DRAGGABLE.find(x => x.key === key);
+        if (r && d && d.active() && Math.abs(pos.x - r.x) <= r.w/2 && Math.abs(pos.y - r.y) <= r.h/2) return d;
+    }
+    return null;
+}
+let dragMoved = false;
+function dragStart(e) {
+    if (isExporting) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    const pos = canvasPos(e);
+    const px = pos.x/canvas.width*100, py = pos.y/canvas.height*100;
+    const hit = hitTest(pos);
+    dragMoved = false;
+    if (hit) {
+        const [x, y] = hit.get();
+        dragTarget = { item: hit, grabDx: px - x, grabDy: py - y };
+    } else {
+        // Empty space: move the whole layout together.
+        const items = DRAGGABLE.filter(d => d.active() && (d.key !== 'backdrop' || state.backdrop.target === 'manual'));
+        if (!items.length) return;
+        dragTarget = { group: items, startX: px, startY: py, starts: items.map(d => d.get()) };
+    }
+    canvas.style.cursor = 'grabbing'; e.preventDefault();
 }
 // Snaps a raw (x%,y%) to grid lines, canvas center, alignment with other active elements,
 // and "mirrored margins" (this element's gap from one edge equals another element's gap from
 // the opposite edge — i.e. confirms/creates even spacing, like the space above the clock vs.
 // below the progress bar). Returns the (possibly adjusted) position plus the guide lines to draw.
 const SNAP_THRESHOLD = 1.5; // percentage points
-const GRID_STEP = 5;
-function trySnap(target, rawX, rawY) {
-    if (!state.ui.snapEnabled) return { x: rawX, y: rawY, guides: [] };
-    const others = DRAGGABLE.filter(d => d !== target && d.active());
+let altHeld = false; // hold Alt while dragging to flip snap/free for that drag
+const snapActive = () => (state.ui.snapEnabled !== false) !== altHeld;
+function trySnap(target, rawX, rawY, othersOverride) {
+    if (!snapActive()) return { x: rawX, y: rawY, guides: [] };
+    const GRID_STEP = state.ui.gridStep || 5;
+    const others = othersOverride || DRAGGABLE.filter(d => d !== target && d.active());
     const guides = [];
 
     // When two candidates land on the same value (e.g. a mirrored-margin position that's
@@ -1288,19 +1593,41 @@ function trySnap(target, rawX, rawY) {
 
 function dragMove(e) {
     if (!dragTarget) return;
-    e.preventDefault(); // stop page scroll while actively dragging a handle
+    e.preventDefault(); // stop page scroll while actively dragging
+    if (e.altKey !== undefined) altHeld = e.altKey;
     const pos = canvasPos(e);
-    const rawX = Math.max(0, Math.min(100, pos.x/canvas.width*100));
-    const rawY = Math.max(0, Math.min(100, pos.y/canvas.height*100));
-    const snapped = trySnap(dragTarget, rawX, rawY);
-    activeSnapGuides = snapped.guides;
-    dragTarget.set(snapped.x, snapped.y);
+    const px = pos.x/canvas.width*100, py = pos.y/canvas.height*100;
+    const clamp = v => Math.max(0, Math.min(100, v));
+    dragMoved = true;
+    if (dragTarget.group) {
+        // Snap the clock (the anchor) to the grid/center and move everything by the same amount.
+        const { group, starts } = dragTarget;
+        const anchor = Math.max(0, group.findIndex(d => d.key === 'clock'));
+        const [ax, ay] = starts[anchor];
+        const snapped = trySnap(group[anchor], clamp(ax + px - dragTarget.startX), clamp(ay + py - dragTarget.startY), []);
+        activeSnapGuides = snapped.guides;
+        const dx = snapped.x - ax, dy = snapped.y - ay;
+        group.forEach((d, i) => d.set(clamp(starts[i][0] + dx), clamp(starts[i][1] + dy)));
+    } else {
+        const { item, grabDx, grabDy } = dragTarget;
+        const snapped = trySnap(item, clamp(px - grabDx), clamp(py - grabDy));
+        activeSnapGuides = snapped.guides;
+        item.set(snapped.x, snapped.y);
+    }
     pushAllToControls();
     renderPreview();
 }
 function dragEnd() {
-    if (dragTarget) { dragTarget = null; canvas.style.cursor = 'default'; activeSnapGuides = []; renderPreview(); commit(); }
+    if (dragTarget) {
+        dragTarget = null; canvas.style.cursor = 'default'; activeSnapGuides = []; altHeld = false;
+        renderPreview(); if (dragMoved) commit();
+    }
 }
+// Hover feedback: a move cursor over anything draggable, a grab hand over empty space (moves everything).
+canvas.addEventListener('mousemove', e => {
+    if (dragTarget || isExporting) return;
+    canvas.style.cursor = hitTest(canvasPos(e)) ? 'move' : 'grab';
+});
 canvas.addEventListener('mousedown', dragStart);
 window.addEventListener('mousemove', dragMove);
 window.addEventListener('mouseup', dragEnd);

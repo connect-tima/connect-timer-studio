@@ -1,5 +1,13 @@
 # Session notes
 
+## Current state (2026-11-27, branch `electron-app`, what the Desktop shortcut runs)
+- Parallel export is merged: default 4 workers (5+ crashed the RTX 5060 Ti GPU), measured 47-55 fps at 4K locally; ~31 fps when the PC is used over remote desktop (same on old and new code). Built-in Google Fonts work in workers; a font that fails retries with the single path.
+- Hex text box beside every color picker (the Electron color popup won't take typed hex).
+- Editor upgrades (2026-11-27): UI zoom fits the window both ways (min(w/1500, h/950), 0.4-2.5x; Ctrl +/-/0 adjust), window never opens bigger than the screen; backdrop Move X/Y + Extra width/height for fit modes; drag any element by its body, drag empty space to move everything, backdrop draggable; Snap to grid / Free form select + grid size, Alt flips during a drag; backdrop now has 15 shapes, 10 fills, 8 border styles, 10 effects.
+- Verified: scripted test rendered all 380 style combos without errors, drag/snap/group/free results checked, 1280x720 window screenshot fits, `npm run test:export` passes, real-app 4K 600-frame export OK. Not verified: hand-clicking the drag in the real window; a full export with a fancy backdrop (effects use canvas blur filters; should render in workers but not checked frame-by-frame).
+- Known, not fixed: the stroked clock text shows small triangle artifacts inside some Montserrat digits (e.g. the "5"), from stroking overlapping font outlines.
+- Still to do: move folder out of `_archive` (needs a session not running inside it), then fix the Desktop shortcut path; Windows installer + icon. The parallel-export section below is historical (it says N=6/unverified; superseded above).
+
 ## Parallel export worktree (branch `parallel-export`, uncommitted, 2026-11-26)
 - ProRes exports of 120+ frames use up to six hidden, isolated local renderers. Each pipes its own readback buffer directly to ffmpeg; segments join with video stream copy and final audio padding/mux. Progress aggregates frames with fps/ETA. Cancel/failure/quit stop owned work and remove scratch/partial output. MP4 and short exports keep the single path.
 - Workers block remote requests. Uploaded fonts travel in the snapshot; an already loaded web font forces single export to preserve appearance. This includes the default Montserrat when loaded from Google. No background-panel or backup/restore changes.
