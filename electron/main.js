@@ -126,6 +126,7 @@ async function runSelfTest() {
         await window.timerStudioReady;
         state.timer.minutes = 0; state.timer.seconds = 20; state.timer.startHold = 0; state.timer.endHold = 0;
         state.output.resolution = '3840,2160'; state.output.fps = 30; state.output.bgMode = 'transparent'; ${process.env.TIMER_STUDIO_SELFTEST_FONT ? `state.clock.font = ${JSON.stringify(process.env.TIMER_STUDIO_SELFTEST_FONT)};` : ''}
+        ${process.env.TIMER_STUDIO_SELFTEST_JS || '' /* dev only: extra state setup, e.g. turn on effects */}
         updateResolutionCanvas();
         if (${JSON.stringify(process.env.TIMER_STUDIO_SELFTEST_MODE)} === 'cancel') {
             const poll = setInterval(() => { if (window.__parallelExport) { clearInterval(poll); cancelExport(); } }, 25);

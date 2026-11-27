@@ -237,6 +237,27 @@
                 </div>
                 <div class="hint">Tip: drag the teal handle directly on the preview to reposition. For Sound Waveform's classic playhead look (fills left→right as time counts down), set Fill Behavior to "Fill (Empty→Full)".</div>
             </div>
+            <div class="card">
+                <div class="card-title">✨ Progress FX <span class="hint" style="font-weight:normal;">(press ▶ Play in the preview to see them move)</span></div>
+                <div class="grid2" style="margin-bottom:8px;">
+                    <div class="col"><span class="sval" id="v_pfxGlow">Glow</span><input type="range" id="pfxGlow" min="0" max="100" step="1"></div>
+                    <div class="row"><input type="checkbox" id="pfxGlowMatch" style="width:auto;"><span style="font-size:0.75em;color:#ccc;">Glow matches bar color</span></div>
+                    <div class="col"><span class="sval" id="v_pfxPulse">Pulse</span><input type="range" id="pfxPulse" min="0" max="100" step="1"></div>
+                    <div class="col"><span class="sval" id="v_pfxPulseSpeed">Pulse every</span><input type="range" id="pfxPulseSpeed" min="0.3" max="10" step="0.1"></div>
+                    <div class="row"><input type="checkbox" id="pfxSpark" style="width:auto;"><span style="font-size:0.75em;color:#ccc;">Spark at the moving end</span></div>
+                    <div id="pfxSparkColorRow"><label>Spark color</label><input type="color" id="pfxSparkColor"></div>
+                    <div><label>Moving texture</label><select id="pfxTexture"><option value="none">None</option><option value="stripes">Moving stripes</option><option value="shimmer">Shimmer sweep</option></select></div>
+                    <div id="pfxTextureSpeedRow" class="col"><span class="sval" id="v_pfxTextureSpeed">Speed</span><input type="range" id="pfxTextureSpeed" min="0.3" max="10" step="0.1"></div>
+                    <div id="pfxGlowColorRow"><label>Glow color</label><input type="color" id="pfxGlowColor"></div>
+                </div>
+                <label>Color as time runs low</label>
+                <select id="pfxColorShift" style="margin-bottom:8px;"><option value="off">Off (use Color Source)</option><option value="traffic">Green → yellow → red</option><option value="custom">Fade between my two colors</option></select>
+                <div id="pfxCustomColors" class="grid2">
+                    <div><label>Start color</label><input type="color" id="pfxColorStart"></div>
+                    <div><label>End color</label><input type="color" id="pfxColorEnd"></div>
+                </div>
+                <div class="hint">The spark works on rings, bars and the square frame. Urgency color still wins when Urgency is on.</div>
+            </div>
         </div>
 
         <!-- BORDER TAB -->
@@ -337,6 +358,41 @@
                     <div><label>Border color</label><input type="color" id="backdropBorderColor"></div>
                     <div class="col"><span class="sval" id="v_backdropBorderOpacity">Border opacity</span><input type="range" id="backdropBorderOpacity" min="0" max="100" step="1"></div>
                 </div>
+            </div>
+            <div class="card">
+                <div class="card-title">✨ Motion FX <span class="hint" style="font-weight:normal;">(press ▶ Play in the preview to see them move)</span></div>
+                <div class="grid2" style="margin-bottom:8px;">
+                    <div class="col"><span class="sval" id="v_bfxBreathe">Breathing</span><input type="range" id="bfxBreathe" min="0" max="100" step="1"></div>
+                    <div class="col"><span class="sval" id="v_bfxBreatheSpeed">Breath every</span><input type="range" id="bfxBreatheSpeed" min="0.5" max="10" step="0.5"></div>
+                    <div><label>Glow follows timer</label><select id="bfxGlowTimer"><option value="off">Off</option><option value="grow">Grows as time runs out</option><option value="shrink">Shrinks as time runs out</option></select></div>
+                    <div><label>Edge light</label><select id="bfxRunner"><option value="off">Off</option><option value="loop">Loops around the edge</option><option value="countdown">One lap over the countdown</option></select></div>
+                </div>
+                <div id="bfxRunnerRow" class="grid2" style="margin-bottom:8px;">
+                    <div><label>Light color</label><input type="color" id="bfxRunnerColor"></div>
+                    <div class="col"><span class="sval" id="v_bfxRunnerLength">Length</span><input type="range" id="bfxRunnerLength" min="2" max="60" step="1"></div>
+                    <div class="col"><span class="sval" id="v_bfxRunnerCount">Count</span><input type="range" id="bfxRunnerCount" min="1" max="6" step="1"></div>
+                    <div id="bfxRunnerSpeedRow" class="col"><span class="sval" id="v_bfxRunnerSpeed">Lap every</span><input type="range" id="bfxRunnerSpeed" min="0.5" max="30" step="0.5"></div>
+                </div>
+                <div class="grid2" style="margin-bottom:8px;">
+                    <div><label>Color cycle (glow, border, light)</label><select id="bfxColorCycle"><option value="off">Off</option><option value="rainbow">Rainbow</option><option value="twoColor">Fade between two colors</option></select></div>
+                    <div class="col"><span class="sval" id="v_bfxShimmer">Shimmer</span><input type="range" id="bfxShimmer" min="0" max="100" step="1"></div>
+                </div>
+                <div id="bfxColorRow" class="grid2" style="margin-bottom:8px;">
+                    <div id="bfxColor2Row"><label>Second color</label><input type="color" id="bfxColor2"></div>
+                    <div class="col"><span class="sval" id="v_bfxColorSpeed">Cycle every</span><input type="range" id="bfxColorSpeed" min="0.5" max="30" step="0.5"></div>
+                </div>
+                <div class="grid2" style="margin-bottom:8px;">
+                    <div class="col"><span class="sval" id="v_bfxShimmerSpeed">Sweep every</span><input type="range" id="bfxShimmerSpeed" min="0.5" max="15" step="0.5"></div>
+                    <div class="row"><input type="checkbox" id="bfxUrgency" style="width:auto;"><span style="font-size:0.75em;color:#ccc;">Urgency takes over (urgency color, faster pulse)</span></div>
+                </div>
+                <label>Use the backdrop as the progress bar</label>
+                <select id="bfxProgress" style="margin-bottom:8px;"><option value="off">Off</option><option value="border">Border drains around the edge</option><option value="glow">Glow only on the time left</option><option value="fill">Fill drains</option></select>
+                <div id="bfxProgressRow" class="grid2">
+                    <div id="bfxFillDirRow"><label>Drain direction</label><select id="bfxFillDir"><option value="left">Shrinks to the left</option><option value="right">Shrinks to the right</option><option value="down">Level drops (bottom stays)</option><option value="up">Shrinks to the top</option></select></div>
+                    <div id="bfxCapRow"><label>Line ends</label><select id="bfxProgressCap"><option value="round">Round</option><option value="flat">Flat</option></select></div>
+                    <div class="row"><input type="checkbox" id="bfxProgressReverse" style="width:auto;"><span style="font-size:0.75em;color:#ccc;">Fill up instead of drain</span></div>
+                </div>
+                <div class="hint">Breathing and "Glow follows timer" change the Glow (turn Glow on below); breathing also pulses the border. Border drain uses the border width/color above.</div>
             </div>
             <div class="card">
                 <div class="card-title">Shadow <span class="hint" style="font-weight:normal;">(outside the backdrop only)</span></div>
@@ -526,7 +582,9 @@ function defaultState() {
                  scale: 0.30, opacity: 1.0, x: 50, y: 50 },
         progress: { type: 'ring', fillBehavior: 'deplete', direction: 'left', cap: 'round', showTrack: true,
                     segments: 20, thickness: 1.0, scale: 1.0, opacity: 1.0, startAngle: 0, x: 50, y: 50,
-                    colorMode: 'solid', solidColor: '#bb86fc' },
+                    colorMode: 'solid', solidColor: '#bb86fc',
+                    fxGlow: 0, fxGlowMatch: true, fxGlowColor: '#bb86fc', fxPulse: 0, fxPulseSpeed: 2, fxSpark: false, fxSparkColor: '#ffd27a',
+                    fxTexture: 'none', fxTextureSpeed: 2, fxColorShift: 'off', fxColorStart: '#00e676', fxColorEnd: '#ff1744' },
         border: { type: 'none', colorMode: 'solid', solidColor: '#cccccc', scale: 1.0, opacity: 1.0, x: 50, y: 50 },
         backdrop: { enabled: false, target: 'whole', padding: 5, x: 50, y: 50, width: 60, height: 30,
                     shape: 'rounded', radius: 12, colorMode: 'solid', color: '#20242c', color2: '#414b5c', angle: 90,
@@ -535,7 +593,10 @@ function defaultState() {
                     offsetX: 0, offsetY: 0, stretchX: 0, stretchY: 0, patternSize: 3,
                     borderStyle: 'solid', effect: 'none', effectColor: '#00e5ff', effectStrength: 50,
                     shadowOpacity: null /* null = older save: use the backdrop opacity (see migrateState) */, shadowSpread: 0,
-                    glowEnabled: false, glowColor: '#00e5ff', glowOpacity: 100, glowSize: 4, glowIntensity: 2, glowSpread: 0, glowOffsetX: 0, glowOffsetY: 0 },
+                    glowEnabled: false, glowColor: '#00e5ff', glowOpacity: 100, glowSize: 4, glowIntensity: 2, glowSpread: 0, glowOffsetX: 0, glowOffsetY: 0,
+                    fxBreathe: 0, fxBreatheSpeed: 3, fxGlowTimer: 'off', fxRunner: 'off', fxRunnerColor: '#ffffff', fxRunnerLength: 15, fxRunnerCount: 1, fxRunnerSpeed: 4,
+                    fxColorCycle: 'off', fxColor2: '#ff00cc', fxColorSpeed: 6, fxShimmer: 0, fxShimmerSpeed: 4, fxUrgency: false,
+                    fxProgress: 'off', fxFillDir: 'left', fxProgressReverse: false, fxProgressCap: 'round' },
         label: { visible: false, text: '', font: "'Montserrat', sans-serif", color: '#ffffff',
                  scale: 0.08, opacity: 1.0, x: 50, y: 15 },
         logo: { visible: false, dataUrl: null, naturalW: 0, naturalH: 0, scale: 0.2, opacity: 1.0, x: 50, y: 88 },
@@ -551,7 +612,20 @@ let state = defaultState();
 migrateState(state);
 
 const canvas = document.getElementById('timerCanvas');
-const ctx = canvas.getContext('2d', { alpha: true });
+// The preview draws on the visible canvas (GPU, fast). Desktop exports draw on their own CPU canvas
+// (willReadFrequently): every export frame is read back, and Chrome otherwise switches a canvas from
+// GPU to CPU drawing after ~100 reads, which draws soft edges slightly differently. Starting every
+// export window on the CPU path keeps single and parallel exports identical frame for frame.
+const mainCtx = canvas.getContext('2d', { alpha: true });
+let ctx = mainCtx;
+let exportCtx = null;
+function currentCtx() { return ctx; }
+function useExportCanvas() {
+    if (!exportCtx) exportCtx = document.createElement('canvas').getContext('2d', { alpha: true, willReadFrequently: true });
+    if (exportCtx.canvas.width !== canvas.width || exportCtx.canvas.height !== canvas.height) { exportCtx.canvas.width = canvas.width; exportCtx.canvas.height = canvas.height; }
+    ctx = exportCtx;
+}
+function usePreviewCanvas() { ctx = mainCtx; }
 const statusText = document.getElementById('statusText');
 const startBtn = document.getElementById('startBtn');
 const progressOuter = document.getElementById('progressOuter');
@@ -664,6 +738,36 @@ const BINDINGS = [
     ['backdropGlowSpread', s => s.backdrop.glowSpread, (s,v) => s.backdrop.glowSpread = parseFloat(v), 'range'],
     ['backdropGlowOffsetX', s => s.backdrop.glowOffsetX, (s,v) => s.backdrop.glowOffsetX = parseFloat(v), 'range'],
     ['backdropGlowOffsetY', s => s.backdrop.glowOffsetY, (s,v) => s.backdrop.glowOffsetY = parseFloat(v), 'range'],
+    ['bfxBreathe', s => s.backdrop.fxBreathe, (s,v) => s.backdrop.fxBreathe = parseFloat(v), 'range'],
+    ['bfxBreatheSpeed', s => s.backdrop.fxBreatheSpeed, (s,v) => s.backdrop.fxBreatheSpeed = parseFloat(v), 'range'],
+    ['bfxGlowTimer', s => s.backdrop.fxGlowTimer, (s,v) => s.backdrop.fxGlowTimer = v, 'select'],
+    ['bfxRunner', s => s.backdrop.fxRunner, (s,v) => s.backdrop.fxRunner = v, 'select'],
+    ['bfxRunnerColor', s => s.backdrop.fxRunnerColor, (s,v) => s.backdrop.fxRunnerColor = v, 'color'],
+    ['bfxRunnerLength', s => s.backdrop.fxRunnerLength, (s,v) => s.backdrop.fxRunnerLength = parseFloat(v), 'range'],
+    ['bfxRunnerCount', s => s.backdrop.fxRunnerCount, (s,v) => s.backdrop.fxRunnerCount = parseFloat(v), 'range'],
+    ['bfxRunnerSpeed', s => s.backdrop.fxRunnerSpeed, (s,v) => s.backdrop.fxRunnerSpeed = parseFloat(v), 'range'],
+    ['bfxColorCycle', s => s.backdrop.fxColorCycle, (s,v) => s.backdrop.fxColorCycle = v, 'select'],
+    ['bfxColor2', s => s.backdrop.fxColor2, (s,v) => s.backdrop.fxColor2 = v, 'color'],
+    ['bfxColorSpeed', s => s.backdrop.fxColorSpeed, (s,v) => s.backdrop.fxColorSpeed = parseFloat(v), 'range'],
+    ['bfxShimmer', s => s.backdrop.fxShimmer, (s,v) => s.backdrop.fxShimmer = parseFloat(v), 'range'],
+    ['bfxShimmerSpeed', s => s.backdrop.fxShimmerSpeed, (s,v) => s.backdrop.fxShimmerSpeed = parseFloat(v), 'range'],
+    ['bfxUrgency', s => s.backdrop.fxUrgency, (s,v) => s.backdrop.fxUrgency = v, 'checkbox'],
+    ['bfxProgress', s => s.backdrop.fxProgress, (s,v) => s.backdrop.fxProgress = v, 'select'],
+    ['bfxFillDir', s => s.backdrop.fxFillDir, (s,v) => s.backdrop.fxFillDir = v, 'select'],
+    ['bfxProgressReverse', s => s.backdrop.fxProgressReverse, (s,v) => s.backdrop.fxProgressReverse = v, 'checkbox'],
+    ['bfxProgressCap', s => s.backdrop.fxProgressCap, (s,v) => s.backdrop.fxProgressCap = v, 'select'],
+    ['pfxGlow', s => s.progress.fxGlow, (s,v) => s.progress.fxGlow = parseFloat(v), 'range'],
+    ['pfxGlowMatch', s => s.progress.fxGlowMatch, (s,v) => s.progress.fxGlowMatch = v, 'checkbox'],
+    ['pfxGlowColor', s => s.progress.fxGlowColor, (s,v) => s.progress.fxGlowColor = v, 'color'],
+    ['pfxPulse', s => s.progress.fxPulse, (s,v) => s.progress.fxPulse = parseFloat(v), 'range'],
+    ['pfxPulseSpeed', s => s.progress.fxPulseSpeed, (s,v) => s.progress.fxPulseSpeed = parseFloat(v), 'range'],
+    ['pfxSpark', s => s.progress.fxSpark, (s,v) => s.progress.fxSpark = v, 'checkbox'],
+    ['pfxSparkColor', s => s.progress.fxSparkColor, (s,v) => s.progress.fxSparkColor = v, 'color'],
+    ['pfxTexture', s => s.progress.fxTexture, (s,v) => s.progress.fxTexture = v, 'select'],
+    ['pfxTextureSpeed', s => s.progress.fxTextureSpeed, (s,v) => s.progress.fxTextureSpeed = parseFloat(v), 'range'],
+    ['pfxColorShift', s => s.progress.fxColorShift, (s,v) => s.progress.fxColorShift = v, 'select'],
+    ['pfxColorStart', s => s.progress.fxColorStart, (s,v) => s.progress.fxColorStart = v, 'color'],
+    ['pfxColorEnd', s => s.progress.fxColorEnd, (s,v) => s.progress.fxColorEnd = v, 'color'],
 
     ['labelVisible', s => s.label.visible, (s,v) => s.label.visible = v, 'checkbox'],
     ['labelText', s => s.label.text, (s,v) => s.label.text = v, 'text'],
@@ -735,7 +839,7 @@ BINDINGS.forEach(([id]) => {
 function onLiveChange(id) {
     if (id === 'gradCount') updateGradRowVisibility();
     if (id === 'clockColorMode' || id === 'progColorMode' || id === 'borderColorMode') updateColorModeVisibility();
-    if (id === 'backdropTarget' || id === 'backdropShape' || id === 'backdropColorMode' || id === 'backdropEffect') updateBackdropVisibility();
+    if (id === 'backdropTarget' || id === 'backdropShape' || id === 'backdropColorMode' || id === 'backdropEffect' || id.startsWith('bfx') || id.startsWith('pfx')) updateBackdropVisibility();
     if (id === 'resolution') updateResolutionCanvas();
 }
 
@@ -754,6 +858,19 @@ function updateBackdropVisibility() {
     const fx = b.effect !== 'none';
     document.getElementById('backdropEffectColorRow').style.display = fx && b.effect !== 'gloss' ? 'block' : 'none';
     document.getElementById('backdropEffectStrengthRow').style.display = fx ? 'flex' : 'none';
+    const show = (id, on, d = 'block') => { document.getElementById(id).style.display = on ? d : 'none'; };
+    show('bfxRunnerRow', b.fxRunner !== 'off', 'grid');
+    show('bfxRunnerSpeedRow', b.fxRunner === 'loop', 'flex');
+    show('bfxColorRow', b.fxColorCycle !== 'off', 'grid');
+    show('bfxColor2Row', b.fxColorCycle === 'twoColor');
+    show('bfxProgressRow', b.fxProgress !== 'off', 'grid');
+    show('bfxFillDirRow', b.fxProgress === 'fill');
+    show('bfxCapRow', b.fxProgress === 'border');
+    const pr = state.progress;
+    show('pfxGlowColorRow', pr.fxGlowMatch === false);
+    show('pfxSparkColorRow', !!pr.fxSpark);
+    show('pfxTextureSpeedRow', pr.fxTexture !== 'none', 'flex');
+    show('pfxCustomColors', pr.fxColorShift === 'custom', 'grid');
 }
 function updateGradRowVisibility() {
     for (let i = 0; i < 5; i++) document.getElementById('gradRow' + i).style.display = (i < state.gradient.count) ? 'flex' : 'none';
@@ -783,6 +900,10 @@ const SLIDER_META = {
     backdropGlowSpread:{p:'Spread: ',s:'%',d:1}, backdropGlowOffsetX:{p:'X: ',s:'%',d:1}, backdropGlowOffsetY:{p:'Y: ',s:'%',d:1},
     backdropOffsetX:{p:'Move X: ',s:'%',d:1}, backdropOffsetY:{p:'Move Y: ',s:'%',d:1},
     backdropStretchX:{p:'Extra width: ',s:'%',d:1}, backdropStretchY:{p:'Extra height: ',s:'%',d:1},
+    bfxBreathe:{p:'Breathing: ',s:'%',d:0}, bfxBreatheSpeed:{p:'Breath every ',s:' s',d:1}, bfxRunnerLength:{p:'Length: ',s:'%',d:0},
+    bfxRunnerCount:{p:'Count: ',s:'',d:0}, bfxRunnerSpeed:{p:'Lap every ',s:' s',d:1}, bfxColorSpeed:{p:'Cycle every ',s:' s',d:1},
+    bfxShimmer:{p:'Shimmer: ',s:'%',d:0}, bfxShimmerSpeed:{p:'Sweep every ',s:' s',d:1},
+    pfxGlow:{p:'Glow: ',s:'%',d:0}, pfxPulse:{p:'Pulse: ',s:'%',d:0}, pfxPulseSpeed:{p:'Pulse every ',s:' s',d:1}, pfxTextureSpeed:{p:'Speed: ',s:' s',d:1},
     backdropPatternSize:{p:'Pattern size: ',s:'',d:1}, backdropEffectStrength:{p:'Effect strength: ',s:'%',d:0},
 };
 function updateSliderReadouts() {
@@ -1072,7 +1193,115 @@ function hexA(hex, a) {
 }
 
 // Traces the backdrop outline for `shape` around box {x,y,w,h} (center-based) as the current path.
-function traceBackdropPath(shape, box, cornerPx, appendToPath = false) {
+/* =========================================================================
+   MOTION FX helpers. Every effect is a pure function of the frame time (fxT, seconds) and
+   the countdown (fxPct, 1 → 0), so preview, export and the parallel export workers match.
+   ========================================================================= */
+let fxT = 0, fxPct = 1, fxUrgent = false;
+const fxWave = period => 0.5 - 0.5*Math.cos(2*Math.PI*fxT/Math.max(0.1, period || 1)); // 0 → 1 → 0
+const fxSeeded = i => { const x = Math.sin(i*12.9898)*43758.5453; return x - Math.floor(x); };
+function hexToRgb(h) {
+    h = String(h || '#000').replace('#', '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const n = parseInt(h.slice(0, 6), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255];
+}
+const rgbToHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const mixHex = (a, b, k) => { const A = hexToRgb(a), B = hexToRgb(b); k = Math.max(0, Math.min(1, k)); return rgbToHex(A.map((v, i) => v + (B[i] - v)*k)); };
+// Rainbow: rotate the hue. Greys/white have no hue, so they cycle at full color instead.
+function hueShiftHex(hex, deg) {
+    const [r, g, b] = hexToRgb(hex).map(v => v/255), mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    let h = 0, s = 0, l = (mx + mn)/2;
+    if (mx !== mn) { const d = mx - mn; s = l > 0.5 ? d/(2 - mx - mn) : d/(mx + mn); h = mx === r ? (g - b)/d + (g < b ? 6 : 0) : mx === g ? (b - r)/d + 2 : (r - g)/d + 4; h *= 60; }
+    if (s < 0.15) { s = 1; l = 0.6; }
+    h = ((h + deg) % 360 + 360) % 360;
+    const f = n => { const k = (n + h/30) % 12, a = s*Math.min(l, 1 - l); return 255*(l - a*Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+    return rgbToHex([f(0), f(8), f(4)]);
+}
+// Color for the backdrop's glow / border / edge light after color cycling and the urgency takeover.
+function fxBackdropColor(base) {
+    const b = state.backdrop;
+    if (b.fxUrgency && fxUrgent) return state.timer.urgencyColor;
+    if (b.fxColorCycle === 'rainbow') return hueShiftHex(base, 360*fxT/Math.max(0.5, b.fxColorSpeed || 6));
+    if (b.fxColorCycle === 'twoColor') return mixHex(base, b.fxColor2 || '#ff00cc', fxWave(b.fxColorSpeed || 6));
+    return base;
+}
+// The backdrop outline as a point list, starting at the top center and running clockwise,
+// so effects can travel along the edge at an even speed. Records the same path calls the
+// shape uses (traceBackdropPath) instead of drawing them.
+function shapePolyline(shape, box, corner) {
+    const pts = []; let cur = [0, 0], start = null;
+    const add = (x, y) => { pts.push([x, y]); cur = [x, y]; };
+    const STEP = Math.PI/36;
+    const arcPts = (cx, cy, rx, ry, a0, a1, ccw) => {
+        let d = a1 - a0;
+        if (!ccw) { if (d >= 2*Math.PI) d = 2*Math.PI; else while (d < 0) d += 2*Math.PI; }
+        else { if (-d >= 2*Math.PI) d = -2*Math.PI; else while (d > 0) d -= 2*Math.PI; }
+        const n = Math.max(2, Math.ceil(Math.abs(d)/STEP));
+        for (let i = 0; i <= n; i++) { const a = a0 + d*i/n; add(cx + rx*Math.cos(a), cy + ry*Math.sin(a)); }
+        if (!start) start = pts[0];
+    };
+    const rec = {
+        beginPath() { pts.length = 0; start = null; },
+        moveTo(x, y) { add(x, y); start = [x, y]; },
+        lineTo(x, y) { add(x, y); },
+        closePath() { if (start) add(start[0], start[1]); },
+        rect(x, y, w, h) { rec.moveTo(x, y); add(x + w, y); add(x + w, y + h); add(x, y + h); add(x, y); },
+        arc(cx, cy, r, a0, a1, ccw) { arcPts(cx, cy, r, r, a0, a1, ccw); },
+        ellipse(cx, cy, rx, ry, rot, a0, a1, ccw) { arcPts(cx, cy, rx, ry, a0, a1, ccw); },
+        arcTo(x1, y1, x2, y2, r) {
+            const [x0, y0] = cur, v1 = [x0 - x1, y0 - y1], v2 = [x2 - x1, y2 - y1];
+            const l1 = Math.hypot(v1[0], v1[1]), l2 = Math.hypot(v2[0], v2[1]);
+            if (r <= 0 || l1 === 0 || l2 === 0) { add(x1, y1); return; }
+            const u1 = [v1[0]/l1, v1[1]/l1], u2 = [v2[0]/l2, v2[1]/l2];
+            const th = Math.acos(Math.max(-1, Math.min(1, u1[0]*u2[0] + u1[1]*u2[1])));
+            if (th < 1e-6 || Math.PI - th < 1e-6) { add(x1, y1); return; }
+            const t = r/Math.tan(th/2), bis = [u1[0] + u2[0], u1[1] + u2[1]], bl = Math.hypot(bis[0], bis[1]), dc = r/Math.sin(th/2);
+            const C = [x1 + bis[0]/bl*dc, y1 + bis[1]/bl*dc];
+            const T1 = [x1 + u1[0]*t, y1 + u1[1]*t], T2 = [x1 + u2[0]*t, y1 + u2[1]*t];
+            add(T1[0], T1[1]);
+            const a0 = Math.atan2(T1[1] - C[1], T1[0] - C[0]); let d = Math.atan2(T2[1] - C[1], T2[0] - C[0]) - a0;
+            while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI;
+            const n = Math.max(2, Math.ceil(Math.abs(d)/STEP));
+            for (let i = 1; i <= n; i++) { const a = a0 + d*i/n; add(C[0] + r*Math.cos(a), C[1] + r*Math.sin(a)); }
+        },
+    };
+    traceBackdropPath(shape, box, corner, false, rec);
+    // open ring without repeated points
+    let ring = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i-1][0], p[1] - pts[i-1][1]) > 0.01);
+    if (ring.length > 1 && Math.hypot(ring[0][0] - ring[ring.length-1][0], ring[0][1] - ring[ring.length-1][1]) < 0.01) ring.pop();
+    if (ring.length < 2) return { pts: ring, cum: [0], total: 0 };
+    // start at the topmost crossing of the vertical center line
+    let best = null;
+    for (let i = 0; i < ring.length; i++) {
+        const p = ring[i], q = ring[(i + 1) % ring.length];
+        if ((p[0] - box.x)*(q[0] - box.x) > 0 || p[0] === q[0]) continue;
+        const y = p[1] + (q[1] - p[1])*(box.x - p[0])/(q[0] - p[0]);
+        if (!best || y < best.y) best = { i, y };
+    }
+    if (best) { ring.splice(best.i + 1, 0, [box.x, best.y]); ring = ring.slice(best.i + 1).concat(ring.slice(0, best.i + 1)); }
+    ring.push(ring[0]);
+    const cum = [0];
+    for (let i = 1; i < ring.length; i++) cum.push(cum[i-1] + Math.hypot(ring[i][0] - ring[i-1][0], ring[i][1] - ring[i-1][1]));
+    return { pts: ring, cum, total: cum[cum.length-1] };
+}
+function polyPointAt(o, s) {
+    const T = o.total; s = ((s % T) + T) % T;
+    let i = 1; while (i < o.cum.length - 1 && o.cum[i] < s) i++;
+    const seg = o.cum[i] - o.cum[i-1], k = seg > 0 ? (s - o.cum[i-1])/seg : 0, a = o.pts[i-1], b = o.pts[i];
+    return [a[0] + (b[0] - a[0])*k, a[1] + (b[1] - a[1])*k];
+}
+// Adds the part of the outline from distance s0 to s1 (wrapping around) to the current path.
+function tracePolySpan(o, s0, s1, c = ctx) {
+    const T = o.total, len = Math.min(T, s1 - s0);
+    if (!(T > 0) || len <= 0) return;
+    s0 = ((s0 % T) + T) % T; const end = s0 + len;
+    c.moveTo(...polyPointAt(o, s0));
+    for (let lap = 0; lap < 2; lap++)
+        for (let i = 1; i < o.cum.length - 1; i++) { const v = o.cum[i] + lap*T; if (v > s0 && v < end) c.lineTo(o.pts[i][0], o.pts[i][1]); }
+    c.lineTo(...polyPointAt(o, end));
+}
+
+function traceBackdropPath(shape, box, cornerPx, appendToPath = false, ctx = currentCtx()) {
     const l = box.x-box.w/2, t = box.y-box.h/2, r = box.x+box.w/2, btm = box.y+box.h/2, cx = box.x, cy = box.y;
     const w = Math.max(0, box.w), h = Math.max(0, box.h);
     const poly = pts => { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); };
@@ -1131,6 +1360,18 @@ function drawBackdrop(text) {
     const opacity = b.opacity/100;
     ctx.save();
 
+    // --- motion FX state for this frame ---
+    const pct = fxPct, urgentFx = !!(b.fxUrgency && fxUrgent);
+    const showFrac = b.fxProgressReverse ? 1 - pct : pct; // share of the edge/fill shown when the backdrop is the progress bar
+    const breatheAmt = urgentFx ? Math.max(0.6, (b.fxBreathe || 0)/100) : (b.fxBreathe || 0)/100;
+    const bk = breatheAmt > 0 ? fxWave((b.fxBreatheSpeed || 3)/(urgentFx ? 3 : 1)) : 1;
+    const breatheSize = breatheAmt > 0 ? 1 + breatheAmt*0.6*(2*bk - 1) : 1;
+    const breatheAlpha = 1 - breatheAmt*0.7*(1 - bk);
+    const timerSize = b.fxGlowTimer === 'grow' ? 0.3 + 1.2*(1 - pct) : b.fxGlowTimer === 'shrink' ? 0.3 + 1.2*pct : 1;
+    const glowColor = fxBackdropColor(b.glowColor), borderColor = fxBackdropColor(b.borderColor);
+    let outlineCache = null;
+    const outline = () => outlineCache || (outlineCache = shapePolyline(b.shape, box, corner));
+
     // Shadow and behind-the-box effects are clipped to OUTSIDE the shape, so they never show
     // through (or recolor) a see-through fill — like a normal drop shadow in design apps.
     const outsideOnly = (fn) => {
@@ -1156,9 +1397,21 @@ function drawBackdrop(text) {
     };
 
     // Glow: shines around the outside only, so it still works with a fully transparent backdrop.
-    if (b.glowEnabled) shadowOnly({ color: b.glowColor, alpha: (b.glowOpacity ?? 100)/100, blur: ref*(b.glowSize ?? 4)/100,
-        spread: ref*(b.glowSpread || 0)/100, dx: ref*(b.glowOffsetX || 0)/100, dy: ref*(b.glowOffsetY || 0)/100,
-        passes: Math.max(1, Math.min(5, b.glowIntensity || 2)) });
+    if (b.glowEnabled) {
+        const g = { color: glowColor, alpha: (b.glowOpacity ?? 100)/100*breatheAlpha, blur: ref*(b.glowSize ?? 4)/100*breatheSize*timerSize,
+            spread: ref*(b.glowSpread || 0)/100, dx: ref*(b.glowOffsetX || 0)/100, dy: ref*(b.glowOffsetY || 0)/100,
+            passes: Math.max(1, Math.min(5, b.glowIntensity || 2)) };
+        if (b.fxProgress === 'glow') { // glow only along the part of the edge that is still "left"
+            const o = outline();
+            if (g.alpha > 0 && showFrac > 0) outsideOnly(() => {
+                const far = canvas.width*3;
+                ctx.globalAlpha = Math.min(1, g.alpha); ctx.shadowColor = g.color; ctx.shadowBlur = Math.max(0, g.blur);
+                ctx.shadowOffsetX = g.dx + far; ctx.shadowOffsetY = g.dy; ctx.translate(-far, 0);
+                ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(2, ref*0.012 + g.spread*2); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                for (let i = 0; i < g.passes; i++) { ctx.beginPath(); tracePolySpan(o, 0, showFrac*o.total); ctx.stroke(); }
+            });
+        } else shadowOnly(g);
+    }
     if (b.effect === 'raised' && strength > 0) outsideOnly(() => {
         const d = ref*0.025*strength;
         ctx.globalAlpha = opacity; ctx.translate(0, d); path(); ctx.fillStyle = effectColor; ctx.fill();
@@ -1169,6 +1422,20 @@ function drawBackdrop(text) {
     if (shBlur > 0 || shX || shY || shSpread > 0)
         shadowOnly({ color: b.shadowColor, alpha: (b.shadowOpacity ?? b.opacity)/100, blur: shBlur, spread: shSpread, dx: shX, dy: shY });
 
+    // Area that patterns/effects must cover: the shape's real extent (a circle or bubble tail reaches past the box).
+    const ext = b.shape === 'circle' ? { w:Math.max(box.w,box.h), h:Math.max(box.w,box.h) } : { w:box.w, h:box.h*(b.shape === 'bubble' ? 1.3 : 1) };
+    const left = box.x-ext.w/2, top = box.y-(b.shape === 'bubble' ? box.h/2 : ext.h/2), span = Math.hypot(ext.w, ext.h);
+    const EW = ext.w, EH = ext.h;
+    // Backdrop as progress bar (fill): only the part still "left" is drawn at full strength, the rest faintly.
+    const fillProg = b.fxProgress === 'fill';
+    const progRect = (remaining) => { // clip rect for the remaining (true) or used-up (false) part
+        const k = remaining ? showFrac : 1 - showFrac, m = Math.max(EW, EH), d = b.fxFillDir || 'left';
+        if (d === 'left') return remaining ? [left-m, top-m, m+EW*k, EH+2*m] : [left+EW*(1-k), top-m, EW*k+m, EH+2*m];
+        if (d === 'right') return remaining ? [left+EW*(1-k), top-m, EW*k+m, EH+2*m] : [left-m, top-m, m+EW*k, EH+2*m];
+        if (d === 'down') return remaining ? [left-m, top+EH*(1-k), EW+2*m, EH*k+m] : [left-m, top-m, EW+2*m, m+EH*k];
+        return remaining ? [left-m, top-m, EW+2*m, m+EH*k] : [left-m, top+EH*(1-k), EW+2*m, EH*k+m]; // 'up'
+    };
+    const inRect = (r, fn) => { ctx.save(); ctx.beginPath(); ctx.rect(...r); ctx.clip(); fn(); ctx.restore(); };
     // --- fill ---
     path();
     ctx.globalAlpha = opacity;
@@ -1193,17 +1460,18 @@ function drawBackdrop(text) {
             const g = ctx.createLinearGradient(box.x, box.y-box.h/2, box.x, box.y+box.h/2);
             g.addColorStop(0, hexA(b.color, 0.75)); g.addColorStop(1, hexA(b.color2, 0.45)); ctx.fillStyle = g;
         } else ctx.fillStyle = b.color;
-        ctx.fill();
+        if (!fillProg) ctx.fill();
+        else {
+            if (showFrac < 1) inRect(progRect(false), () => { ctx.globalAlpha = opacity*0.2; path(); ctx.fill(); });
+            if (showFrac > 0) inRect(progRect(true), () => { ctx.globalAlpha = opacity; path(); ctx.fill(); });
+        }
     }
     ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetX=0; ctx.shadowOffsetY=0;
 
     // --- patterns and inner effects, clipped to the shape ---
     const clipped = (fn) => { ctx.save(); path(); ctx.clip(); fn(); ctx.restore(); };
-    // Area that patterns/effects must cover: the shape's real extent (a circle or bubble tail reaches past the box).
-    const ext = b.shape === 'circle' ? { w:Math.max(box.w,box.h), h:Math.max(box.w,box.h) } : { w:box.w, h:box.h*(b.shape === 'bubble' ? 1.3 : 1) };
-    const left = box.x-ext.w/2, top = box.y-(b.shape === 'bubble' ? box.h/2 : ext.h/2), span = Math.hypot(ext.w, ext.h);
-    const EW = ext.w, EH = ext.h;
-    if (['stripes','dots','grid','checker'].includes(mode)) clipped(() => {
+    if (['stripes','dots','grid','checker'].includes(mode) && (!fillProg || showFrac > 0)) clipped(() => {
+        if (fillProg) { ctx.beginPath(); ctx.rect(...progRect(true)); ctx.clip(); }
         const cell = Math.max(2, ref*(b.patternSize||3)/100);
         ctx.fillStyle = b.color2; ctx.strokeStyle = b.color2;
         if (mode === 'stripes') {
@@ -1260,15 +1528,17 @@ function drawBackdrop(text) {
     }
 
     // --- border ---
-    if (b.borderWidth > 0) {
+    const borderAlpha = b.borderOpacity/100*(1 - breatheAmt*0.5*(1 - bk));
+    const borderProg = b.fxProgress === 'border';
+    const drawBorderStyled = (alphaMul) => {
         const lw = ref*b.borderWidth/100;
-        ctx.globalAlpha = b.borderOpacity/100; ctx.strokeStyle = b.borderColor; ctx.lineWidth = lw;
+        ctx.globalAlpha = borderAlpha*alphaMul; ctx.strokeStyle = borderColor; ctx.lineWidth = lw;
         const style = b.borderStyle || 'solid';
         if (style === 'dashed') { ctx.setLineDash([lw*4, lw*2.5]); path(); ctx.stroke(); }
         else if (style === 'dotted') { ctx.setLineDash([0.01, lw*2]); ctx.lineCap = 'round'; path(); ctx.stroke(); }
         else if (style === 'double') { ctx.lineWidth = lw/2.5; path(grow(lw*0.75)); ctx.stroke(); path(grow(-lw*0.75)); ctx.stroke(); }
         else if (style === 'neon') {
-            ctx.shadowColor = b.borderColor; ctx.shadowBlur = lw*6; path(); ctx.stroke();
+            ctx.shadowColor = borderColor; ctx.shadowBlur = lw*6; path(); ctx.stroke();
             ctx.shadowBlur = lw*2; ctx.stroke(); ctx.shadowBlur = 0;
             ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = lw*0.35; ctx.stroke();
         } else if (style === 'corners') {
@@ -1282,10 +1552,62 @@ function drawBackdrop(text) {
         } else if (style === 'inset') { path(grow(-lw*2)); ctx.stroke(); }
         else if (style === 'gradient') { ctx.strokeStyle = (() => {
             const dx = Math.cos(a)*box.w/2, dy = Math.sin(a)*box.h/2;
-            const g = ctx.createLinearGradient(box.x-dx,box.y-dy,box.x+dx,box.y+dy); g.addColorStop(0,b.color); g.addColorStop(1,b.borderColor); return g;
+            const g = ctx.createLinearGradient(box.x-dx,box.y-dy,box.x+dx,box.y+dy); g.addColorStop(0,b.color); g.addColorStop(1,borderColor); return g;
         })(); path(); ctx.stroke(); }
         else { path(); ctx.stroke(); }
         ctx.setLineDash([]); ctx.lineCap = 'butt';
+    };
+    if (borderProg) {
+        // Backdrop as progress bar (border): faint full border as the track, bright part drains around the edge.
+        if (b.borderWidth > 0) drawBorderStyled(0.2);
+        if (showFrac > 0) {
+            const o = outline(), lw = ref*(b.borderWidth > 0 ? b.borderWidth : 0.6)/100, style = b.borderStyle || 'solid';
+            ctx.save();
+            ctx.globalAlpha = borderAlpha; ctx.strokeStyle = borderColor; ctx.lineWidth = lw; ctx.lineJoin = 'round';
+            ctx.lineCap = b.fxProgressCap === 'flat' ? 'butt' : 'round';
+            if (style === 'dashed') { ctx.setLineDash([lw*4, lw*2.5]); ctx.lineCap = 'butt'; }
+            else if (style === 'dotted') { ctx.setLineDash([0.01, lw*2]); ctx.lineCap = 'round'; }
+            if (style === 'neon') { ctx.shadowColor = borderColor; ctx.shadowBlur = lw*6; }
+            ctx.beginPath(); tracePolySpan(o, 0, showFrac*o.total); ctx.stroke();
+            if (style === 'neon') { ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = lw*0.35; ctx.stroke(); }
+            ctx.restore();
+        }
+    } else if (b.borderWidth > 0) drawBorderStyled(1);
+
+    // --- edge light: a bright comet that travels around the outline ---
+    if (b.fxRunner && b.fxRunner !== 'off') {
+        const o = outline();
+        if (o.total > 0) {
+            const color = fxBackdropColor(b.fxRunnerColor || '#ffffff');
+            const lap = b.fxRunner === 'countdown' ? (1 - pct) : fxT/Math.max(0.5, (b.fxRunnerSpeed || 4)/(urgentFx ? 2 : 1));
+            const n = Math.max(1, Math.min(6, Math.round(b.fxRunnerCount || 1))), L = o.total*Math.max(1, b.fxRunnerLength || 15)/100;
+            const lw = Math.max(3, ref*Math.max(0.6, b.borderWidth || 0)/100*1.8), STEPS = 12;
+            ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.shadowColor = color; ctx.shadowBlur = lw*4;
+            for (let k = 0; k < n; k++) {
+                const head = (lap + k/n)*o.total;
+                for (let j = 0; j < STEPS; j++) { // tail fades out behind the head
+                    const f = (j + 1)/STEPS;
+                    ctx.globalAlpha = Math.pow(f, 1.6)*breatheAlpha; ctx.lineWidth = lw*(0.4 + 0.6*f);
+                    ctx.beginPath(); tracePolySpan(o, head - L + L*j/STEPS, head - L + L*(j + 1)/STEPS + 0.5); ctx.stroke();
+                }
+                const [hx, hy] = polyPointAt(o, head);
+                ctx.globalAlpha = breatheAlpha; ctx.fillStyle = '#ffffff'; ctx.shadowBlur = lw*4;
+                ctx.beginPath(); ctx.arc(hx, hy, lw*0.6, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.restore();
+        }
+    }
+
+    // --- shimmer: a soft diagonal light band that sweeps across the backdrop now and then ---
+    if ((b.fxShimmer || 0) > 0) {
+        const period = Math.max(0.5, b.fxShimmerSpeed || 4), k = ((fxT % period)/period)/0.6; // sweep, then a short pause
+        if (k <= 1) clipped(() => {
+            const band = Math.max(EW, EH)*0.12, x = left - band*2 + (EW + band*4)*k;
+            const g = ctx.createLinearGradient(x - band, top, x + band, top + band*0.8);
+            const a = Math.min(1, (b.fxShimmer/100)*0.65);
+            g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(left, top, EW, EH);
+        });
     }
     if (b.effect === 'outline2' && strength > 0) {
         ctx.globalAlpha = opacity; ctx.strokeStyle = effectColor; ctx.lineWidth = Math.max(2, ref*0.004);
@@ -1312,15 +1634,17 @@ function getWaveformHeights(n) {
     return heights;
 }
 
-function drawProgress(progressPct, isUrgent) {
+// Draws the progress shape on `ctx` (the main canvas or the FX layer). Returns where its moving
+// end is (for the spark) and its bounding box (for the shimmer texture).
+function drawProgressShape(progressPct, isUrgent, ctx, colorOverride, op) {
     const p = state.progress;
-    if (p.type === 'none') return;
-    ctx.globalAlpha = p.opacity;
+    const geo = { heads: [], bounds: null };
+    ctx.globalAlpha = op;
     const px = canvas.width * p.x/100, py = canvas.height * p.y/100;
     const activePct = p.fillBehavior === 'fill' ? (1.0 - progressPct) : progressPct;
     const refDim = Math.min(canvas.width, canvas.height);
     const isCCW = p.direction === 'right';
-    const fillColor = resolveFillColor(p.colorMode, p.solidColor, isUrgent);
+    const fillColor = colorOverride || resolveFillColor(p.colorMode, p.solidColor, isUrgent);
     ctx.strokeStyle = fillColor; ctx.fillStyle = fillColor;
     ctx.lineCap = p.cap;
     ctx.lineWidth = Math.max(2, refDim * 0.02 * p.thickness);
@@ -1335,38 +1659,45 @@ function drawProgress(progressPct, isUrgent) {
 
     if (p.type.startsWith('ring')) {
         const r = refDim * 0.4 * p.scale;
+        geo.bounds = [px-r-ctx.lineWidth, py-r-ctx.lineWidth, px+r+ctx.lineWidth, py+r+ctx.lineWidth];
         if (p.showTrack) {
-            ctx.globalAlpha = p.opacity * 0.2; ctx.strokeStyle = "#ffffff";
+            ctx.globalAlpha = op * 0.2; ctx.strokeStyle = "#ffffff";
             ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2); ctx.stroke();
-            ctx.globalAlpha = p.opacity; ctx.strokeStyle = fillColor;
+            ctx.globalAlpha = op; ctx.strokeStyle = fillColor;
         }
         if (p.type === 'ring_segmented') {
             const gapFrac = 0.35, segAngle = (Math.PI*2)/p.segments, lit = Math.round(activePct*p.segments);
             for (let i=0;i<p.segments;i++) {
                 const a0 = startAngle + (isCCW?-1:1)*i*segAngle;
                 const a1 = a0 + (isCCW?-1:1)*segAngle*(1-gapFrac);
-                ctx.globalAlpha = (i<lit) ? p.opacity : p.opacity*0.15;
+                ctx.globalAlpha = (i<lit) ? op : op*0.15;
                 ctx.beginPath(); ctx.arc(px,py,r,a0,a1,isCCW); ctx.stroke();
             }
-            ctx.globalAlpha = p.opacity;
+            ctx.globalAlpha = op;
         } else {
             const endA = startAngle + (Math.PI*2*activePct)*(isCCW?-1:1);
             if (p.type === 'ring_dashed') { const d = (Math.PI*2*r)/(p.segments*2); ctx.setLineDash([d,d]); }
             ctx.beginPath(); ctx.arc(px,py,r,startAngle,endA,isCCW); ctx.stroke();
             ctx.setLineDash([]);
+            const sg = isCCW ? -1 : 1;
+            if (activePct > 0) geo.heads.push({ x: px + r*Math.cos(endA), y: py + r*Math.sin(endA), dx: -Math.sin(endA)*sg, dy: Math.cos(endA)*sg, size: ctx.lineWidth });
         }
     } else if (p.type === 'ring_sector') {
         const r = refDim * 0.42 * p.scale;
-        if (p.showTrack) { ctx.globalAlpha = p.opacity*0.12; ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2); ctx.fill(); }
-        ctx.globalAlpha = p.opacity*0.35; ctx.fillStyle = fillColor;
+        geo.bounds = [px-r, py-r, px+r, py+r];
+        { const endA = startAngle+(Math.PI*2*activePct)*(isCCW?-1:1), sg = isCCW ? -1 : 1;
+          if (activePct > 0) geo.heads.push({ x: px + r*Math.cos(endA), y: py + r*Math.sin(endA), dx: -Math.sin(endA)*sg, dy: Math.cos(endA)*sg, size: refDim*0.02*p.thickness }); }
+        if (p.showTrack) { ctx.globalAlpha = op*0.12; ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2); ctx.fill(); }
+        ctx.globalAlpha = op*0.35; ctx.fillStyle = fillColor;
         ctx.beginPath(); ctx.moveTo(px,py);
         ctx.arc(px,py,r,startAngle,startAngle+(Math.PI*2*activePct)*(isCCW?-1:1),isCCW);
         ctx.lineTo(px,py); ctx.fill();
-        ctx.globalAlpha = p.opacity;
+        ctx.globalAlpha = op;
     } else if (p.type === 'frame_square') {
         const fw = canvas.width*0.6*p.scale, fh = refDim*0.4*p.scale;
         const fx = px-fw/2, fy = py-fh/2;
-        if (p.showTrack) { ctx.globalAlpha = p.opacity*0.2; ctx.strokeRect(fx,fy,fw,fh); ctx.globalAlpha = p.opacity; }
+        geo.bounds = [fx-ctx.lineWidth, fy-ctx.lineWidth, fx+fw+ctx.lineWidth, fy+fh+ctx.lineWidth];
+        if (p.showTrack) { ctx.globalAlpha = op*0.2; ctx.strokeRect(fx,fy,fw,fh); ctx.globalAlpha = op; }
         const topMid = {x:px,y:fy};
         const pts = [topMid,{x:fx+fw,y:fy},{x:fx+fw,y:fy+fh},{x:fx,y:fy+fh},{x:fx,y:fy},topMid];
         const segs = []; let total = 0;
@@ -1377,12 +1708,17 @@ function drawProgress(progressPct, isUrgent) {
         ctx.beginPath();
         for (let i=0;i<=steps;i++){ const d=startOffset+(isCCW?-1:1)*(drawLen*i/steps); const pt=pointAtDist(d); if(i===0) ctx.moveTo(pt.x,pt.y); else ctx.lineTo(pt.x,pt.y); }
         ctx.stroke();
+        if (activePct > 0) {
+            const dEnd = startOffset+(isCCW?-1:1)*drawLen, a = pointAtDist(dEnd-(isCCW?-1:1)), b2 = pointAtDist(dEnd), l = Math.hypot(b2.x-a.x, b2.y-a.y) || 1;
+            geo.heads.push({ x: b2.x, y: b2.y, dx: (b2.x-a.x)/l, dy: (b2.y-a.y)/l, size: ctx.lineWidth });
+        }
     } else if (p.type === 'waveform') {
         const barLen = canvas.width * 0.7 * p.scale;
         const maxBarH = refDim * 0.16 * p.thickness;
         const n = p.segments;
         const heights = getWaveformHeights(n);
         const cxStart = px - barLen/2;
+        geo.bounds = [cxStart, py-maxBarH/2, cxStart+barLen, py+maxBarH/2];
         const segLenTotal = barLen/n;
         const barW = segLenTotal * 0.65;
         const litCount = activePct * n;
@@ -1391,14 +1727,14 @@ function drawProgress(progressPct, isUrgent) {
             const isPlayed = p.direction === 'right' ? idxFromEnd < litCount
                            : p.direction === 'center' ? Math.abs(i-(n-1)/2) <= (litCount/2)
                            : i < litCount;
-            ctx.globalAlpha = isPlayed ? p.opacity : p.opacity * 0.25;
+            ctx.globalAlpha = isPlayed ? op : op * 0.25;
             const h = Math.max(4, heights[i] * maxBarH);
             const x = cxStart + i*segLenTotal;
             const y = py - h/2;
             if (p.cap === 'round') { roundRectPath(x, y, barW, h, barW/2); ctx.fill(); }
             else ctx.fillRect(x, y, barW, h);
         }
-        ctx.globalAlpha = p.opacity;
+        ctx.globalAlpha = op;
     } else if (p.type.startsWith('bar')) {
         const isVert = p.type === 'bar_vert', isSeg = p.type === 'bar_segmented';
         const barLen = (isVert?canvas.height:canvas.width)*0.7*p.scale;
@@ -1406,11 +1742,12 @@ function drawProgress(progressPct, isUrgent) {
         const cxStart = isVert ? px-barThick/2 : px-barLen/2;
         const cyStart = isVert ? py-barLen/2 : py-barThick/2;
         const fullW = isVert?barThick:barLen, fullH = isVert?barLen:barThick;
+        geo.bounds = [cxStart, cyStart, cxStart+fullW, cyStart+fullH];
         if (p.showTrack) {
-            ctx.globalAlpha = p.opacity*0.2; ctx.fillStyle="#ffffff";
+            ctx.globalAlpha = op*0.2; ctx.fillStyle="#ffffff";
             if (p.cap==='round') { roundRectPath(cxStart,cyStart,fullW,fullH,Math.min(fullW,fullH)/2); ctx.fill(); }
             else ctx.fillRect(cxStart,cyStart,fullW,fullH);
-            ctx.globalAlpha = p.opacity;
+            ctx.globalAlpha = op;
         }
         ctx.fillStyle = fillColor;
         if (isSeg) {
@@ -1419,21 +1756,110 @@ function drawProgress(progressPct, isUrgent) {
             for (let i=0;i<p.segments;i++) {
                 const idxFromEnd = p.segments-1-i;
                 const on = p.direction==='right' ? idxFromEnd<lit : p.direction==='center' ? Math.abs(i-(p.segments-1)/2)<=(lit/2-0.5) : i<lit;
-                ctx.globalAlpha = on ? p.opacity : p.opacity*0.15;
+                ctx.globalAlpha = on ? op : op*0.15;
                 const off = i*segLenTotal;
                 if (isVert) { const y=cyStart+off; if(p.cap==='round'){roundRectPath(cxStart,y,fullW,segLen,fullW/2);ctx.fill();} else ctx.fillRect(cxStart,y,fullW,segLen); }
                 else { const x=cxStart+off; if(p.cap==='round'){roundRectPath(x,cyStart,segLen,fullH,fullH/2);ctx.fill();} else ctx.fillRect(x,cyStart,segLen,fullH); }
             }
-            ctx.globalAlpha = p.opacity;
+            ctx.globalAlpha = op;
         } else {
             const activeLen = barLen*activePct;
             let x=cxStart,y=cyStart,w=fullW,h=fullH;
             if (isVert) { h=activeLen; if(p.direction==='center') y=py-activeLen/2; else if(p.direction==='right') y=cyStart+(barLen-activeLen); }
             else { w=activeLen; if(p.direction==='center') x=px-activeLen/2; else if(p.direction==='right') x=cxStart+(barLen-activeLen); }
             if (p.cap==='round') { roundRectPath(x,y,w,h,Math.min(fullW,fullH)/2); ctx.fill(); } else ctx.fillRect(x,y,w,h);
+            if (activeLen > 0) {
+                const size = barThick*0.7, mid = isVert ? x+w/2 : y+h/2;
+                const ends = p.direction==='center' ? [[-1,0],[1,1]] : p.direction==='right' ? [[-1,0]] : [[1,1]]; // [motion sign, which end]
+                for (const [sg, atEnd] of ends) {
+                    if (isVert) geo.heads.push({ x: mid, y: atEnd ? y+h : y, dx: 0, dy: sg, size });
+                    else geo.heads.push({ x: atEnd ? x+w : x, y: mid, dx: sg, dy: 0, size });
+                }
+            }
         }
     }
     ctx.setLineDash([]); ctx.lineCap = 'round';
+    return geo;
+}
+
+// Progress bar + its FX (glow, pulse, color over time, moving texture, spark at the moving end).
+const fxLayers = {};
+function drawProgress(progressPct, isUrgent) {
+    const p = state.progress;
+    if (p.type === 'none') return;
+    const refDim = Math.min(canvas.width, canvas.height);
+    // color changes as time runs low (urgency color still wins when urgency is on)
+    let colorOverride = null;
+    if (!isUrgent && p.fxColorShift === 'traffic')
+        colorOverride = progressPct > 0.5 ? mixHex('#ffd600', '#00e676', (progressPct - 0.5)*2) : mixHex('#ff1744', '#ffd600', progressPct*2);
+    else if (!isUrgent && p.fxColorShift === 'custom') colorOverride = mixHex(p.fxColorEnd || '#ff1744', p.fxColorStart || '#00e676', progressPct);
+    const pulseAmt = (p.fxPulse || 0)/100;
+    const pk = pulseAmt > 0 ? fxWave((p.fxPulseSpeed || 2)/(isUrgent ? 2 : 1)) : 1;
+    const op = p.opacity*(1 - pulseAmt*0.6*(1 - pk));
+    const glowAmt = (p.fxGlow || 0)/100;
+    const barColor = colorOverride || (isUrgent ? state.timer.urgencyColor : p.colorMode === 'solid' ? p.solidColor : null);
+    const glowColor = (p.fxGlowMatch !== false && barColor) ? barColor : (p.fxGlowColor || '#bb86fc');
+    const glowBlur = refDim*0.05*glowAmt*(0.55 + 0.45*pk);
+    const texture = p.fxTexture && p.fxTexture !== 'none';
+    let geo;
+    ctx.save();
+    if (!texture) {
+        if (glowAmt > 0) { ctx.shadowColor = glowColor; ctx.shadowBlur = glowBlur; }
+        geo = drawProgressShape(progressPct, isUrgent, ctx, colorOverride, op);
+    } else {
+        // Draw the bar on its own layer, paint the moving texture onto the bar only, then place it.
+        const layerKey = ctx === mainCtx ? 'preview' : 'export';
+        if (!fxLayers[layerKey]) fxLayers[layerKey] = document.createElement('canvas').getContext('2d', { willReadFrequently: layerKey === 'export' }).canvas;
+        const fxLayer = fxLayers[layerKey];
+        if (fxLayer.width !== canvas.width || fxLayer.height !== canvas.height) { fxLayer.width = canvas.width; fxLayer.height = canvas.height; }
+        const L = fxLayer.getContext('2d');
+        L.setTransform(1, 0, 0, 1, 0, 0); L.globalAlpha = 1; L.globalCompositeOperation = 'source-over'; L.clearRect(0, 0, fxLayer.width, fxLayer.height);
+        geo = drawProgressShape(progressPct, isUrgent, L, colorOverride, op);
+        L.save(); L.globalCompositeOperation = 'source-atop'; L.globalAlpha = 1;
+        const speed = Math.max(0.2, p.fxTextureSpeed || 2);
+        if (p.fxTexture === 'stripes') {
+            const w = Math.max(4, refDim*0.022), period = w*2, shift = (fxT/speed*period*2) % period;
+            L.translate(canvas.width/2, canvas.height/2); L.rotate(-Math.PI/4);
+            const D = Math.hypot(canvas.width, canvas.height)/2 + period;
+            L.fillStyle = 'rgba(255,255,255,0.28)';
+            for (let x = -D + shift; x < D; x += period) L.fillRect(x, -D, w, D*2);
+        } else { // shimmer: a bright band that runs across the bar
+            const [x0, y0, x1, y1] = geo.bounds || [0, 0, canvas.width, canvas.height];
+            const bw = Math.max(x1 - x0, y1 - y0), band = bw*0.18, k = (fxT % speed)/speed;
+            const vert = (y1 - y0) > (x1 - x0);
+            const c = (vert ? y0 : x0) - band*2 + (bw + band*4)*k;
+            const g = vert ? L.createLinearGradient(0, c - band, 0, c + band) : L.createLinearGradient(c - band, 0, c + band, 0);
+            g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+            L.fillStyle = g; L.fillRect(x0 - band, y0 - band, (x1 - x0) + band*2, (y1 - y0) + band*2);
+        }
+        L.restore();
+        ctx.globalAlpha = 1;
+        if (glowAmt > 0) { ctx.shadowColor = glowColor; ctx.shadowBlur = glowBlur; }
+        ctx.drawImage(fxLayer, 0, 0);
+    }
+    ctx.restore();
+    // spark at the moving end
+    if (p.fxSpark && geo) {
+        const sc = p.fxSparkColor || '#ffd27a';
+        for (const h of geo.heads) {
+            const size = Math.max(3, h.size), flick = 0.85 + 0.15*Math.sin(fxT*37)*Math.sin(fxT*23.3);
+            ctx.save(); ctx.globalAlpha = Math.min(1, op + 0.2);
+            const R = size*2.2*flick, g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, R);
+            g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, hexA(sc, 0.95)); g.addColorStop(1, hexA(sc, 0));
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, R, 0, Math.PI*2); ctx.fill();
+            // a few embers flying off into the empty side, fading as they go
+            for (let i = 0; i < 9; i++) {
+                const tt = fxT*1.6 + i/9, ph = tt - Math.floor(tt), seed = Math.floor(tt)*9 + i;
+                const ang = (fxSeeded(seed) - 0.5)*1.6, dist = size*(0.6 + 5*ph)*(0.6 + 0.8*fxSeeded(seed + 101));
+                const ca = Math.cos(ang), sa = Math.sin(ang), dx = h.dx*ca - h.dy*sa, dy = h.dx*sa + h.dy*ca;
+                ctx.globalAlpha = Math.min(1, op + 0.2)*(1 - ph);
+                ctx.fillStyle = i % 3 ? sc : '#ffffff';
+                ctx.beginPath(); ctx.arc(h.x + dx*dist, h.y + dy*dist, Math.max(1, size*0.18*(1 - ph*0.7)), 0, Math.PI*2); ctx.fill();
+            }
+            ctx.restore();
+        }
+    }
+    ctx.globalAlpha = 1;
 }
 
 function drawBorder(isUrgent) {
@@ -1555,8 +1981,15 @@ function drawHandlesAndGuides() {
     ctx.globalAlpha = 1.0;
 }
 
-function render(text, progressPct, isUrgent) {
+function render(text, progressPct, isUrgent, elapsedMs = previewElapsedMs) {
     lastRenderText = text;
+    fxT = elapsedMs/1000; fxPct = progressPct; fxUrgent = !!isUrgent;
+    // Every frame starts from clean canvas settings, so a frame never depends on the one before it
+    // (keeps preview, single export and each parallel-export worker identical).
+    ctx.save();
+    try { renderLayers(text, progressPct, isUrgent); } finally { ctx.restore(); }
+}
+function renderLayers(text, progressPct, isUrgent) {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     if (state.output.bgMode !== 'transparent') {
         ctx.globalAlpha = 1.0;
@@ -1737,7 +2170,7 @@ function renderAtElapsed(elapsedMs) {
     const clamped = Math.max(0, Math.min(tl.totalMs, elapsedMs));
     previewElapsedMs = clamped;
     const st = computeFrameState(clamped, tl);
-    render(st.text, st.progressPct, st.isUrgent);
+    render(st.text, st.progressPct, st.isUrgent, clamped);
     const scrub = document.getElementById('previewScrub');
     scrub.value = tl.totalMs ? Math.round((clamped/tl.totalMs)*1000) : 0;
     let phase = 'Start Hold';
@@ -2015,7 +2448,7 @@ async function exportVideo() {
         for (let i = 0; i < totalFrames; i++) {
             if (exportCancelled) throw new Error('cancelled');
             const st = computeFrameState((i*1000)/fps, tl);
-            render(st.text, st.progressPct, st.isUrgent);
+            render(st.text, st.progressPct, st.isUrgent, (i*1000)/fps);
             const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
             const buf = new Uint8Array(await blob.arrayBuffer());
             await ffmpeg.writeFile(`frame${String(i).padStart(digits,'0')}.png`, buf);
@@ -2142,12 +2575,13 @@ async function exportVideoNative(totalFrames, fps, tl) {
             return;
         }
         // inFlight overlaps drawing the next frame with ffmpeg consuming the previous one
+        useExportCanvas();
         for (let i = 0; i < totalFrames; i++) {
             if (exportCancelled) throw new Error('cancelled');
             if (canvas.width !== W || canvas.height !== H) throw new Error('Canvas size changed during export');
             const tA = performance.now();
             const st = computeFrameState((i*1000)/fps, tl);
-            render(st.text, st.progressPct, st.isUrgent);
+            render(st.text, st.progressPct, st.isUrgent, (i*1000)/fps);
             const tB = performance.now();
             const img = ctx.getImageData(0, 0, W, H);
             const tC = performance.now();
@@ -2161,6 +2595,7 @@ async function exportVideoNative(totalFrames, fps, tl) {
                 const rate = (i+1) / Math.max(secs, 0.001);
                 const eta = Math.round((totalFrames-i-1) / rate);
                 statusText.innerText = `Rendering frame ${i+1} / ${totalFrames} (${rate.toFixed(1)} fps, ~${eta}s left)...`;
+                mainCtx.clearRect(0, 0, W, H); mainCtx.drawImage(ctx.canvas, 0, 0); // show progress on the preview
                 setProgress(((i+1)/totalFrames)*95);
                 await new Promise(r => setTimeout(r, 0));
             }
@@ -2179,6 +2614,7 @@ async function exportVideoNative(totalFrames, fps, tl) {
         if (err && err.message === 'cancelled') statusText.innerText = "Export cancelled.";
         else { console.error(err); statusText.innerText = "Export failed: " + (err && err.message ? err.message.slice(0, 200) : err); }
     } finally {
+        usePreviewCanvas();
         if (removeProgress) removeProgress();
         window.__parallelExport = false;
         setFastExportView(false);
@@ -2341,6 +2777,7 @@ window.renderExportSegment = async (job, writeFrame, progress) => {
     replaceState(job.snapshot.state);
     for (const font of job.snapshot.fonts || []) await registerCustomFont(font);
     updateResolutionCanvas();
+    useExportCanvas();
     suppressHandles = true;
     await prepareExportAssets();
     for (const font of [state.clock.font, ...(state.label.visible ? [state.label.font] : [])]) {
@@ -2350,7 +2787,7 @@ window.renderExportSegment = async (job, writeFrame, progress) => {
     for (let frame = job.start; frame < job.end; frame++) {
         if (frame === job.failAt) throw new Error('Injected worker failure');
         const st = computeFrameState(frame * 1000 / job.encoder.fps, tl);
-        render(st.text, st.progressPct, st.isUrgent);
+        render(st.text, st.progressPct, st.isUrgent, frame * 1000 / job.encoder.fps);
         if (ctx.isContextLost && ctx.isContextLost()) throw new Error('Canvas context lost (GPU problem)');
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
         if (ctx.isContextLost && ctx.isContextLost()) throw new Error('Canvas context lost (GPU problem)');
