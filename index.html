@@ -64,6 +64,10 @@
     .color-mode-row { display:flex; gap:8px; margin-bottom:8px; }
     .swatch-row { display:flex; gap:8px; }
 
+    /* Desktop app: use the whole window instead of the 1500px web cap */
+    body.desktop { padding-left: 12px; padding-right: 12px; }
+    body.desktop .container { max-width: none; }
+
     @media (max-width: 950px) { .container { flex-direction: column; } .preview-panel { position: relative; top: 0; min-width: 100%; } }
 </style>
 </head>
@@ -1645,6 +1649,7 @@ document.fonts.ready.then(async () => {
     history = [snapshot()]; historyIndex = 0;
 });
 
+if (window.nativeExport) document.body.classList.add('desktop');
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration failed:', err));

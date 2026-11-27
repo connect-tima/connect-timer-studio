@@ -16,6 +16,10 @@ function createWindow() {
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', e => e.preventDefault());
     win.webContents.on('render-process-gone', () => { if (session) { const s = session; session = null; s.abort(); } });
+    // Scale the whole UI with the window: 1x up to 1500px wide, up to 2x on a 4K-wide window.
+    const fitZoom = () => { const w = win.getContentBounds().width; win.webContents.setZoomFactor(Math.max(1, Math.min(2, w / 1500))); };
+    win.on('resize', fitZoom); win.on('maximize', fitZoom); win.on('unmaximize', fitZoom);
+    win.webContents.on('did-finish-load', fitZoom);
     win.loadFile(path.join(__dirname, '..', 'index.html'));
 }
 
